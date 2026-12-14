@@ -32,7 +32,7 @@ LODE_REVISION = "e31f868692ef9d830361c43c026275a3e09bb552"  # 2025-04-04
 CE = "CaptionEmporium/furry-e621-safe-llama3.2-11b"
 CE_REVISION = "893e670a1306ec70b0ee8c7099599affc4d4b488"  # 2024-10-17
 DATA_REPO = os.environ.get("RODENT_DATA_REPO", "ubi39lo/prompt-rodent-data")
-DATA_REVISION = os.environ.get("RODENT_DATA_REVISION", "main")
+DATA_REVISION = os.environ.get("RODENT_DATA_REVISION", "ba176cc135f3fcd5eb5998a5e0ba451ae525f6b0")
 
 
 def read_hashes(name: str) -> dict:

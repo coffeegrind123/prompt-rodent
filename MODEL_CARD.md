@@ -32,6 +32,7 @@ trained on all ratings: the original was trained on SFW captions only.
 | `labels.json` | the 18,149 labels, in output order |
 | `classifier_precision_thresholds_calibrated.csv` | per-tag thresholds at 0.95 and 0.90 precision |
 | `e621_era.json.gz` | the e621 era table (2024-04-07 snapshot), for mapping tags to era names |
+| `retrieval/` | the pipeline's retrieval tables rebuilt from that snapshot: `tags.csv` (tags, categories, counts, aliases), `implications.csv`, `tfidf.joblib` (tag co-occurrence TF-IDF/SVD), `fasttext.bin` (compressed FastText of tags and aliases), `build.json` (the build settings) |
 | `training_report.md`, `per_tag.csv` | the run's held-out metrics, overall and per tag |
 
 ## Training
@@ -64,10 +65,14 @@ The full method and every measurement are in the GitHub repository's `docs/`.
 
 | Set | Prompt Squirrel RAG (Space) | prompt-rodent |
 | --- | --- | --- |
-| n30 | 0.654 | 0.728 |
-| CaptionEmporium SFW, 50 posts | 0.689 | 0.729 |
-| lodestones SFW, 30 posts | 0.477 | 0.506 |
-| lodestones NSFW, 50 posts | n/a (SFW only) | 0.472 |
+| n30 | 0.654 | 0.704 |
+| CaptionEmporium SFW, 50 posts | 0.689 | 0.717 |
+| lodestones SFW, 30 posts | 0.477 | 0.508 |
+| lodestones NSFW, 50 posts | n/a (SFW only) | 0.473 |
+
+n30's and CaptionEmporium's ground truth predates tags NoobAI-XL's data carries
+(`mythology`, `mythological_creature`); without that tag family they score
+0.709 and 0.728. Details in the repository's `docs/results.md`.
 
 ## Use
 
@@ -93,4 +98,6 @@ labels in `labels.json`. Inputs were up to 160 tokens.
 CC BY-NC-SA 4.0. The weights are trained on lodestones/e621-captions (CC
 BY-NC-SA 4.0) and CaptionEmporium/furry-e621-safe-llama3.2-11b (CC BY-SA
 4.0), and fine-tuned from Prompt Squirrel RAG's classifier (Apache-2.0). The
-era table is derived from e621's public database export.
+era table and `retrieval/` are derived from e621's database export of
+2024-04-07 (boxingscorpionbagel/e621-2024, MIT) by
+`training/build_retrieval.py`.

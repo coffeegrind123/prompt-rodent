@@ -13,8 +13,9 @@ prompt-rodent started from FoodDesert's
 and before it the original [Prompt Squirrel](https://huggingface.co/spaces/FoodDesert/Prompt_Squirrel)
 tag corrector. The idea of combining a T5 rewrite, FastText/TF-IDF
 retrieval, a tag classifier and a closed-set LLM selection is theirs. So are
-the T5 rewriter, the retrieval tables and the published classifier this one
-was fine-tuned from. prompt-rodent is a fork, not affiliated with or endorsed
+the T5 rewriter, the recipe for the retrieval tables (rebuilt here from
+NoobAI-XL's own e621 snapshot) and the published classifier this one was
+fine-tuned from. prompt-rodent is a fork, not affiliated with or endorsed
 by its author. `NOTICE` lists exactly which files come from the Space and how
 each was changed.
 
@@ -27,8 +28,8 @@ each was changed.
 | Auto-add thresholds | lowest threshold reaching 0.95 validation precision (held-out: ~0.87–0.89) | Wilson lower bound (held-out: 0.953); NSFW tags at 0.90 |
 | Selection prompt | "only tags explicitly stated" | the same for safe text; "states or strongly implies" for explicit text, chosen per sentence by the classifier |
 | LLM | Mistral-Small-24B via OpenRouter, the Space owner's key | DeepSeek with your own key, optional proxy; a prompt contract against softening explicit tags |
-| Tag names | e621 names | mapped to NoobAI-XL's training-era names (renames and aliases since 2024) |
-| Retrieval | HNSW approximate search | exact cosine search (no compiled dependency, no approximation) |
+| Tag vocabulary | a tag table, aliases and FastText from older e621 naming, implications from 2023 | all rebuilt from the e621 snapshot NoobAI-XL was trained on (2024-04-07); every output tag is a name NoobAI learned |
+| Retrieval search | HNSW approximate search | exact cosine search (no compiled dependency, no approximation) |
 | Running it | Gradio Space | headless HTTP service and batch runner, Docker or plain Python, CUDA or CPU |
 | Contradictions | `feral` + `anthro` on one character possible | resolved by the classifier on solo posts |
 | Evaluation | n30 | n30 plus SFW and NSFW test sets, a separate dev set, era-mapped scoring with a loss breakdown |
@@ -38,10 +39,15 @@ each was changed.
 
 | Set (micro F1) | Prompt Squirrel RAG (Space) | prompt-rodent |
 | --- | --- | --- |
-| n30 (the upstream eval set) | 0.654 | **0.728** |
-| CaptionEmporium SFW, 50 posts | 0.689 | **0.729** |
-| lodestones SFW, 30 posts | 0.477 | **0.506** |
-| lodestones NSFW, 50 posts | n/a (SFW only) | **0.472** |
+| n30 (the upstream eval set) | 0.654 | **0.704** |
+| CaptionEmporium SFW, 50 posts | 0.689 | **0.717** |
+| lodestones SFW, 30 posts | 0.477 | **0.508** |
+| lodestones NSFW, 50 posts | n/a (SFW only) | **0.473** |
+
+n30's and CaptionEmporium's ground truth predates tags NoobAI-XL's data
+carries (every dragon is `mythological_scalie`, `mythological_creature`,
+`mythology` there). Scored without that tag family they are 0.709 and 0.728
+(`docs/results.md`, section 7).
 
 How these were measured, and every experiment along the way, including the
 ones that didn't work: [`docs/results.md`](docs/results.md) and
@@ -128,7 +134,28 @@ training targets, ground truth and output through an era table (e621's
 2024-04-07 snapshot, its aliases, and later renames; `rodent/era.py`). A tag
 renamed since then is emitted by the name the image model knows.
 
-#### Retrieval
+#### Tag vocabulary and retrieval tables
+
+Retrieval maps each rewrite phrase to tags through FastText, a tag table with
+aliases and post counts, and a TF-IDF/SVD model of tag co-occurrence. Upstream's
+TF-IDF came from e621's 2024-04-14 dump, but its tag table (`fluffyrock_3m.csv`),
+aliases and FastText use older e621 naming, and its implications are from
+2023-07-20. Against NoobAI-XL's snapshot (e621, 2024-04-07):
+
+- 451 retrievable tags had a different name in NoobAI's data (`pussy_juice` for
+  `vaginal_fluids`, `<3` for `heart_symbol`, `fennec` for `fennec_fox`), so they
+  came out under names the image model never saw;
+- 2,373 general and species tags NoobAI learned could never be retrieved
+  (`mythological_scalie` with 314k posts, `true_fox`, `dock_(anatomy)`).
+
+`training/build_retrieval.py` rebuilds all four from that snapshot: upstream's
+TF-IDF recipe, and FastText trained on the snapshot's 3.97M posts with the same
+alias-substitution method. On the dev set this kept F1 within noise and raised
+species recall by 4 points (`docs/results.md`, section 7). Every output tag
+also passes through the era table, so whatever stage produced it, it comes out
+under the name NoobAI learned.
+
+#### Retrieval search
 
 Upstream searches the TF-IDF/SVD tag matrix with HNSW (approximate). The
 matrix is small enough that one query is a single matrix-vector product, so
@@ -176,7 +203,7 @@ plenty; CPU works but is slower).
 git clone https://github.com/coffeegrind123/prompt-rodent && cd prompt-rodent
 docker build -t prompt-rodent .          # add --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu for CPU
 docker volume create rodent-assets
-docker run --rm -v rodent-assets:/assets prompt-rodent python fetch_assets.py --dest /assets   # ~1.05 GB, hash-checked
+docker run --rm -v rodent-assets:/assets prompt-rodent python fetch_assets.py --dest /assets   # ~1.15 GB, hash-checked
 docker run -d --name rodent --gpus all -p 8790:8790 -v rodent-assets:/assets:ro prompt-rodent
 curl localhost:8790/tags -H "X-DeepSeek-Key: sk-..." \
   -d '{"text": "a grey wolf in a black hoodie reading in a library"}'
@@ -215,6 +242,9 @@ needed, lower quality.
 | `RODENT_ASSET_DIR` | `/assets/space` | the Space's files, from `fetch_assets.py` |
 | `RODENT_CLASSIFIER_DIR` | `<asset dir>/../model` | the classifier |
 | `RODENT_T5_DIR` | the Space's published T5 | the rewriter |
+| `RODENT_RETRIEVAL_DIR` | `<asset dir>/../model/retrieval` | the NoobAI-era retrieval tables; the Space's originals only when that is missing |
+| `RODENT_ERA_TABLE` | `<classifier dir>/e621_era.json.gz` | every output tag is mapped to its NoobAI name through it; tags NoobAI never had are dropped |
+| `RODENT_DEVICE` | `auto` | `cuda`, `cpu` or `auto` |
 | `RODENT_PORT` | `8790` | |
 | `RODENT_DEEPSEEK_KEY` | unset | a server-side default key; the header wins |
 | `RODENT_DEEPSEEK_MODEL` | `deepseek-chat` | a `*reasoner*` model also gets the role-immersion marker (`docs/deepseek-prompts.md`) |
@@ -225,11 +255,17 @@ needed, lower quality.
 | `PSQ_TAG_CLASSIFIER_AUTO_PRECISION` | `0.95` | precision target for tags added without the LLM |
 | `PSQ_TAG_CLASSIFIER_AUTO_PRECISION_NSFW` | `0.9` | the same, for NSFW-list tags |
 | `PSQ_TAG_CLASSIFIER_CANDIDATE_TOP_K` | `20` | classifier candidates offered to selection |
-| `PSQ_TAG_CLASSIFIER_EXTRA_NSFW_K` | `0` | extra NSFW-only candidates; `30` gives the highest explicit-tag recall at some precision |
-| `PSQ_TAG_CLASSIFIER_CANDIDATE_MIN_PROB` | `0` | also offer every tag at or above this probability |
-| `PSQ_COOC_PATH` | unset | co-occurrence expansion table (`training/build_cooccurrence.py`) |
+| `PSQ_TAG_CLASSIFIER_EXTRA_NSFW_K` | `0` | extra NSFW-only candidates at or above `PSQ_TAG_CLASSIFIER_EXTRA_NSFW_MIN_PROB` (`0.02`); `30` gives the highest explicit-tag recall at some precision |
+| `PSQ_TAG_CLASSIFIER_CANDIDATE_MIN_PROB` | `0` | also offer every tag at or above this probability, up to `PSQ_TAG_CLASSIFIER_CANDIDATE_CAP` (`80`) |
+| `PSQ_COOC_PATH` | unset | co-occurrence expansion table (`training/build_cooccurrence.py`), at most `PSQ_COOC_MAX_ADDED` (`40`) tags added |
 | `PSQ_LLM_PROPOSE` | unset | `1`: DeepSeek also proposes candidates (one more call; measured no gain) |
 | `PSQ_MIN_TAG_COUNT` | `100` | ignore tags with fewer e621 posts |
+
+Downloads and training: `RODENT_MODEL_REPO` / `RODENT_MODEL_REVISION` and
+`RODENT_DATA_REPO` / `RODENT_DATA_REVISION` override the pinned Hugging Face
+repositories, and `RODENT_UNWANTED_TAGS` points the dataset build at another
+unwanted-tags list. The `PSQ_PROBE_*` and `*_OPENROUTER_*` names in `psq_rag/`
+are upstream's experiment switches, unused here.
 
 ## Train your own
 
@@ -259,7 +295,7 @@ data is published as
 | --- | --- |
 | `rodent/` | the pipeline (`pipeline.py`), HTTP server, era names, batch runner, pickle guards |
 | `psq_rag/` | Prompt Squirrel RAG's retrieval and LLM modules; changes marked `rodent:` |
-| `training/` | dataset builder, classifier and T5 trainers, threshold calibration, co-occurrence table, data download and checks; `reference/` holds the pinned months, exclusions and hashes |
+| `training/` | dataset builder, classifier and T5 trainers, threshold calibration, retrieval-table builder, co-occurrence table, data download and checks; `reference/` holds the pinned months, exclusions and hashes |
 | `reproduce/` | `reproduce.sh`: the full training pipeline in Docker |
 | `eval/` | evaluation sets with their licences, the scorer, the dev-set builder; `reference/` holds the release's own runs |
 | `docs/` | method, results, DeepSeek prompts, how to reproduce the classifier |

@@ -9,11 +9,19 @@ NSFW list.
 
 | Set | Prompt Squirrel RAG (Space) | DeepSeek alone + tag filter | Published models, filter off | **prompt-rodent** |
 | --- | --- | --- | --- | --- |
-| n30 | 0.654 | 0.523 | 0.734 | **0.728** |
-| ce50 (SFW) | 0.689 | 0.591 | 0.718 | **0.729** |
-| lode_sfw30 | 0.477 | 0.407 | 0.507 | **0.506** |
-| lode_nsfw50 | n/a (SFW only) | 0.365 | 0.431 | **0.472** |
-| NSFW-tag recall, lode_nsfw50 | 0.00 | 0.30 | 0.32 | **0.45** |
+| n30 | 0.654 | 0.523 | 0.734 | **0.704** |
+| ce50 (SFW) | 0.689 | 0.591 | 0.718 | **0.717** |
+| lode_sfw30 | 0.477 | 0.407 | 0.507 | **0.508** |
+| lode_nsfw50 | n/a (SFW only) | 0.365 | 0.431 | **0.473** |
+| NSFW-tag recall, lode_nsfw50 | 0.00 | 0.30 | 0.32 | **0.46** |
+
+- **The prompt-rodent column is the current release**, with retrieval rebuilt
+  from NoobAI-XL's snapshot (section 7).
+- **n30 and ce50 count 2024 tags against it.** Their ground truth predates
+  tags NoobAI's data carries (`mythology`, `mythological_creature`). With that
+  tag family left out of the scoring, ce50 is 0.728 and n30 0.709.
+- **The release before the retrieval rebuild** scored 0.728 / 0.729 / 0.506 /
+  0.472 on these four sets.
 
 - **"Prompt Squirrel RAG (Space)"** is the live Space, called as its page calls
   it.
@@ -139,6 +147,51 @@ caption's words at all.
   0.60 to 0.51. Gating removes that loss.
 - **lode_sfw30's −0.008 is about 2× the noise.** Several of its "safe" posts
   show nudity, and the gate fires on 8 of 30.
+
+### 7. Retrieval rebuilt from NoobAI-XL's snapshot
+
+The retrieval tables were rebuilt from e621's 2024-04-07 export
+(`methodology.md`, "Retrieval tables"; README, "Tag vocabulary"). A filter was
+added at the same time: tags of e621's invalid and lore categories, and meta
+tags about the file rather than the picture (`animated`, sound, resolution,
+years), are never offered or output. The rebuilt tables had offered `animated`
+from words like "lively".
+
+| Set | Before | Rebuilt tables | **Rebuilt + filter (released)** |
+| --- | --- | --- | --- |
+| dev explicit, F1 | 0.511 | 0.514 | **0.515** |
+| dev safe, F1 | 0.525 | 0.522 | **0.524** |
+| dev species recall, explicit / safe | 0.83 / 0.80 | 0.87 / 0.84 | **0.86 / 0.84** |
+| lode_nsfw50 | 0.472 | 0.476 | **0.473** |
+| lode_sfw30 | 0.506 | 0.507 | **0.508** |
+| ce50 | 0.729 | 0.715 | **0.717** (0.728 without the mythology family) |
+| n30 | 0.728 | 0.697 | **0.704** (0.709 without it) |
+
+- **Before** is the release with the old tables plus the era-name output pass
+  and the NSFW-list fix, both of which scored within noise of the previous
+  release.
+- **Every output tag is now a NoobAI name.** The era pass had nothing left to
+  drop; with the old tables it dropped 12 tags on the dev set, mostly `by_`
+  artist spellings. Species recall rose 3–4 points.
+- **Most of the ce50 drop was a ground-truth age mismatch.** NoobAI's snapshot
+  tags every dragon `mythological_scalie` → `mythological_creature` →
+  `mythology` (e621 retagged early in 2024: `mythological_creature` went from
+  166 posts in the old table to 589,928). CaptionEmporium's tags predate that.
+- **n30 is lower by about 0.02**, through precision: about one more plausible
+  but unlisted tag per sentence, such as `blue_shorts`, `spread_wings` or
+  `confident`. n30 is 30 sentences, the upstream project's own tuning set, and
+  the T5 rewriter kept here is its checkpoint chosen on n30 with the old
+  tables. The dev set and the larger test sets show no loss.
+
+## Reproducing the classifier
+
+A full rerun of `reproduce/reproduce.sh` against the release (`training.md`):
+- the same 18,149 labels;
+- held-out F1 0.2834 vs 0.2832;
+- 169 vs 164 tags with a 0.95 threshold;
+- 93% overlap of auto-added tags on the evaluation descriptions.
+
+Not bit-identical, because GPU training isn't deterministic.
 
 ## The role-immersion marker on deepseek-chat
 

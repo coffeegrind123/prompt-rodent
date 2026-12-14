@@ -5,6 +5,7 @@
 ```bash
 reproduce/reproduce.sh                       # the release's training input, downloaded (3.4 GB)
 reproduce/reproduce.sh --data source         # rebuilt from the raw captions (21.9 GB) and checked identical
+reproduce/reproduce.sh --retrieval           # also rebuild the retrieval tables from NoobAI-XL's e621 snapshot (about 4 h on CPU)
 reproduce/reproduce.sh --evaluate            # also run and score the full pipeline (needs RODENT_DEEPSEEK_KEY)
 reproduce/reproduce.sh --smoke               # a few thousand rows, to check the wiring in minutes
 ```
@@ -46,13 +47,18 @@ Nothing is written to the volume or the repository.
   package versions (`requirements.txt`, torch 2.14.1), and the sampling of
   2,000,000 posts.
 - **Close, not bit-identical:** the trained weights. GPU kernels are not
-  deterministic across runs and hardware. `training/compare_model.py` reports
-  how close you got:
-  - threshold counts and differences;
-  - overlap of auto-added and top-20 tags on the 460 evaluation descriptions.
+  deterministic across runs. Measured on a full rerun of `reproduce.sh`
+  against the release (2026-12-14, same RTX 4090):
 
-  The release compared with itself scores 1.000. An earlier, smaller
-  classifier scores 0.64.
+  | | Rerun vs release |
+  | --- | --- |
+  | Label set | identical (18,149) |
+  | Held-out test P / R / F1 at thresholds | 0.1741 / 0.7617 / 0.2834 vs 0.1740 / 0.7609 / 0.2832 |
+  | Held-out top-20 precision / recall | 0.7053 / 0.4378 vs 0.7048 / 0.4373 |
+  | Tags with a 0.95 threshold | 169 vs 164 (154 shared), median threshold difference 0.0013 |
+  | Held-out median precision at 0.95 | 0.953 vs 0.953 |
+  | `compare_model.py`: auto-added / top-20 tag overlap, 460 descriptions | 0.932 / 0.905 (the release against itself: 1.000) |
+
 - **DeepSeek is not deterministic either.** `--evaluate` scores vary by about
   ±0.004 F1 between identical runs (`results.md`).
 
@@ -141,6 +147,23 @@ run python -m training.compare_model /data/models/classifier /data/model
 ```
 
 The README's "Evaluate" section covers `rodent.batch` and `eval.score`.
+
+## Retrieval tables
+
+`reproduce.sh --retrieval`, or by hand:
+
+```bash
+run python -m training.fetch_data retrieval --dest /data          # e621's 2024-04-07 export, 1.25 GB
+run python -m training.build_retrieval /data/era_src /data/retrieval --threads 4
+run python -m training.compare_retrieval /data/retrieval /data/model/retrieval
+```
+
+- `tags.csv`, `implications.csv` and `tfidf.joblib` build deterministically
+  and should match the release by hash.
+- FastText trains with several threads and isn't bit-reproducible, so it's
+  compared by nearest-neighbour overlap on frequent tags.
+- The release's build took about 4 hours on 4 CPU threads, nearly all of it
+  FastText, at about 2 GB of RAM.
 
 ## Not part of the released model
 

@@ -51,6 +51,53 @@ knows a tag only by its training-era name, so:
 - only general and species tags are training targets, because character,
   artist, copyright and meta tags can't be read from a caption.
 
+## Retrieval tables
+
+Retrieval needs four tables:
+- a tag table with categories, post counts and aliases;
+- FastText vectors for tags and aliases;
+- a TF-IDF/SVD model of tag co-occurrence;
+- e621's implications.
+
+Upstream's came from mixed dates, so its vocabulary didn't match NoobAI's
+(README, "Tag vocabulary"). `training/build_retrieval.py` rebuilds all four
+from the e621 export NoobAI-XL was trained on: `boxingscorpionbagel/e621-2024`,
+2024-04-07, hash-pinned in `training/reference/source_sha256.txt`.
+
+- **Tag table:** every tag on a live post, its category, how many live posts
+  carry it, and the active aliases pointing to it. Same format as upstream's
+  `fluffyrock_3m.csv`.
+- **TF-IDF:** upstream's notebook recipe (`predict_all_tags_from_dump.ipynb`).
+  - One document per token, counting the tokens it co-occurs with on a post.
+  - The vocabulary is every token on at least 200 posts: tags (artists as
+    `by_<name>`), `rating:<r>`, and `score: <n>` from the favourite count.
+  - idf = log((N+1)/(df+1)), then a TruncatedSVD to 300 dimensions,
+    `random_state=42`.
+  - Computed with one sparse matrix product instead of upstream's Python
+    loops. 22,310 tokens, against upstream's 22,385 from the 2024-04-14 dump.
+- **FastText:** the method described for upstream's model.
+  - Each post's tags are one document.
+  - Each tag is swapped for a random alias of it with probability 0.1, so a
+    tag and its aliases learn similar vectors.
+  - Tags are shuffled, since their order on e621 is alphabetical.
+  - gensim FastText: 300 dimensions, window 10, 5 epochs, seed 42. The
+    vocabulary of 273,341 words is pruned and compressed to the 100,000 most
+    frequent.
+  - About 4 hours on 4 CPU threads.
+- **Implications:** the snapshot's active implications (48,095).
+
+### Era names on the way out
+
+Whatever stage a tag comes from, the pipeline maps it through the era table
+at the end:
+- a renamed or aliased tag gets the name NoobAI learned;
+- a tag the snapshot never carried is dropped and listed in
+  `stages.not_era`.
+
+Upstream's NSFW list uses older names for 11 tags (`pussy_juice`, `outdoor_sex`,
+…). The NSFW rules, meaning the gate and the 0.90 auto-add target, also match
+their era names, because those are the classifier's labels.
+
 ## Training data
 
 `training/build_dataset.py` builds the data from two caption sources:

@@ -19,7 +19,8 @@ Changes to those files are marked "rodent:" in the code:
     prompt, chosen per request; the Space's data/ directory is read from
     RODENT_ASSET_DIR.
   - psq_rag/retrieval/state.py: exact cosine search (rodent/exact_index.py)
-    instead of hnswlib; assets read from RODENT_ASSET_DIR.
+    instead of hnswlib; assets read from RODENT_ASSET_DIR; the four retrieval
+    tables read from RODENT_RETRIEVAL_DIR (the rebuilt NoobAI-era ones).
   - psq_rag/llm/rewrite_local_t5.py: runs on the GPU when there is one, and
     generation is not torch-compiled.
   - training/train_tag_classifier.py: the Midjourney-style caption field, a
@@ -33,7 +34,9 @@ New in this project: rodent/ (a headless port of the Space's
 rag_pipeline_ui without the UI and without its SFW filter, plus the
 server, era table, batch runner), psq_rag/llm/propose.py, the DeepSeek prompt
 files, training/build_dataset.py, training/calibrate_thresholds.py,
-training/build_cooccurrence.py, eval/, fetch_assets.py.
+training/build_cooccurrence.py, training/build_retrieval.py (which follows the
+TF-IDF recipe of the Space's predict_all_tags_from_dump.ipynb), eval/,
+fetch_assets.py, reproduce/.
 
 The model files fetch_assets.py downloads have their own terms:
   - the Space's files (tables, FastText, TF-IDF, the T5 rewriter): the Space's
@@ -42,5 +45,6 @@ The model files fetch_assets.py downloads have their own terms:
     captions are lodestones/e621-captions (CC BY-NC-SA 4.0) and
     CaptionEmporium/furry-e621-safe-llama3.2-11b (CC BY-SA 4.0); see its model
     card;
-  - the e621 era table: derived from e621's public db_export (2024-04-07).
+  - the e621 era table and the retrieval tables: derived from e621's db
+    export of 2024-04-07 (boxingscorpionbagel/e621-2024, MIT).
 The evaluation sets in eval/sets carry their sources' licences (eval/sets/README.md).

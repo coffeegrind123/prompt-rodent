@@ -1,0 +1,24 @@
+# Pinned to the versions the measured results were produced with (Python 3.12).
+# torch is installed separately, from PyTorch's index for your CUDA version or
+# CPU (see the Dockerfile / README); every other package is a wheel from PyPI
+# except compress-fasttext, which is pure Python.
+transformers==5.25.1
+tokenizers==0.23.3
+safetensors==0.8.0
+accelerate==1.16.0
+sentencepiece==0.2.3
+protobuf==7.37.0
+huggingface_hub==2.5.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+joblib==1.6.0
+gensim==4.4.0
+compress-fasttext==0.1.5
+rapidfuzz==3.14.7
+langchain-core==1.9.4
+langchain-openai==1.8.9
+openai==3.68.0
+httpx==0.29.0
+pydantic==2.14.4
+tqdm==4.70.1

@@ -1,0 +1,10 @@
+*
+!rodent
+!psq_rag
+!training
+!eval
+!fetch_assets.py
+!requirements.txt
+!LICENSE
+!NOTICE
+**/__pycache__

@@ -1,0 +1,610 @@
+[
+{
+"id": "17482",
+"text": "The image showcases an anthropomorphic creature, possibly a wolf or a dog, with a spade tail and claws, playing a bass guitar. The creature is depicted in a dynamic pose, with its hair flowing and fingers poised on the guitar strings. The background is a blend of pastel colors, giving the artwork a dreamy and ethereal feel. The creature's attire appears torn, and it holds the guitar with a sense of passion and dedication.",
+"gt": [
+"anthro",
+"bass_guitar",
+"canid",
+"canine",
+"claws",
+"clothed",
+"clothing",
+"fingers",
+"fur",
+"guitar",
+"hair",
+"holding_musical_instrument",
+"holding_object",
+"mammal",
+"music",
+"musical_instrument",
+"plucked_string_instrument",
+"solo",
+"spade_tail",
+"string_instrument",
+"tail",
+"torn_clothing"
+]
+},
+{
+"id": "37076",
+"text": "The image showcases an animated, anthropomorphic fox with orange fur and blue eyes. The fox appears to be in a state of sadness or distress, as indicated by the tears in its eyes. The fox is wearing a collar with a bell attached. Surrounding the fox are textual elements that seem to be a playful or humorous plea for the viewer to adopt Firefox, emphasizing its friendly, safer, and all-around better nature.",
+"gt": [
+"ambiguous_gender",
+"bell",
+"blue_eyes",
+"bodily_fluids",
+"canid",
+"canine",
+"collar",
+"fox",
+"fur",
+"mammal",
+"orange_body",
+"orange_fur",
+"solo",
+"tears",
+"text"
+]
+},
+{
+"id": "120915",
+"text": "The image showcases an anthropomorphic rhinoceros with a mischievous expression. It has a transparent background, a simple background, and is described as feral. The rhinoceros has a horn and ambiguous gender. The artwork is unique, with a transparent background and a solo character, and it doesn't have any other elements in the scene.",
+"gt": [
+"alpha_channel",
+"ambiguous_gender",
+"feral",
+"horn",
+"mammal",
+"rhinoceros",
+"solo"
+]
+},
+{
+"id": "203825",
+"text": "The image showcases an anthropomorphic female character with bat-like features, standing against a backdrop of a city at night. She is holding a cigarette in her right hand, from which smoke is emanating, and a handgun in her left hand. The character is wearing a black outfit with red accents, and her eyes are a striking shade of blue. The cityscape behind her is illuminated with various lights, and there's a red neon sign with Asian characters. The overall mood of the image is intense and mysterious, with a dominant red color palette.",
+"gt": [
+"anthro",
+"bat",
+"cigarette",
+"female",
+"gun",
+"mammal",
+"night",
+"ranged_weapon",
+"smoke",
+"smoking",
+"solo",
+"weapon"
+]
+},
+{
+"id": "212271",
+"text": "The image showcases a muscular female hyena with a mohawk hairstyle, wearing a denim shirt and shorts. She has a cheerful expression, showcasing a broad smile. The hyena is set against a backdrop of a rocky terrain with a clear blue sky above.",
+"gt": [
+"anthro",
+"bottomwear",
+"clothed",
+"clothing",
+"denim",
+"denim_clothing",
+"female",
+"hyena",
+"mammal",
+"mohawk",
+"muscular",
+"muscular_female",
+"shirt",
+"shorts",
+"smile",
+"solo",
+"spotted_hyena",
+"topwear"
+]
+},
+{
+"id": "247274",
+"text": "The image showcases a cartoonish, cubone-like creature with a white skull-like mask, red eyes, and a brown body. The creature is seated, legs up, and appears to be gazing at the viewer. It is set against a blue background with white clouds. The creature is adorned with a white bone, and there's a white skull in the background. The overall mood of the image is playful and whimsical.",
+"gt": [
+"ambiguous_gender",
+"bone",
+"cubone",
+"generation_1_pokemon",
+"legs_up",
+"looking_at_viewer",
+"mask",
+"nintendo",
+"pokemon",
+"pokemon_(species)",
+"red_eyes",
+"skull",
+"skull_mask",
+"solo"
+]
+},
+{
+"id": "260449",
+"text": "The image showcases a group of animated characters. On the left, there's a large, jovial ape with a wide grin, raised arms, and a playful expression. In the center, a large, jovial bear is seen laughing and playfully interacting with a young boy, who is dancing with his arms raised. The boy has a cheerful expression and is wearing a loincloth. On the right, there's a smaller, mischievous-looking primate with a tuft of hair on its head, looking directly at the viewer with a cheeky grin. The background is simple, emphasizing the characters.",
+"gt": [
+"ape",
+"bear",
+"clothed",
+"clothing",
+"dancing",
+"fur",
+"group",
+"hair",
+"haplorhine",
+"human",
+"looking_at_viewer",
+"male",
+"mammal",
+"primate"
+]
+},
+{
+"id": "335343",
+"text": "The image showcases two animated characters lying on a bed, seemingly in a resting state. The character on the left has blonde hair, green eyes, and is wearing makeup, with a slightly annoyed or disgruntled expression. The character on the right has purple hair, blue eyes, and a more relaxed or sleeping expression. Between them, there's a text that reads 'Look Before You Sleep', written in a playful font. The image also has a watermark at the bottom left corner that says 'SkyPony'. The overall color palette is dominated by shades of blue and purple, creating a serene and calming ambiance.",
+"gt": [
+"angry",
+"bed",
+"blonde_hair",
+"blue_eyes",
+"duo",
+"eyes_closed",
+"eyeshadow",
+"furniture",
+"green_eyes",
+"hair",
+"lying",
+"makeup",
+"purple_hair",
+"sleeping",
+"text"
+]
+},
+{
+"id": "472198",
+"text": "The image showcases an anthropomorphic character, possibly a domestic ferret or a similar mustelid, with brown hair and striking blue eyes. He is depicted in a relaxed pose, leaning against a wooden structure, with a serene backdrop of a garden during sunset. The garden is illuminated with a warm glow, and there are trees, bushes, and a pathway visible. The character's expression is contemplative, and the overall mood of the image is calm and peaceful.",
+"gt": [
+"anthro",
+"blue_eyes",
+"brown_hair",
+"domestic_ferret",
+"hair",
+"male",
+"mammal",
+"mustelid",
+"musteline",
+"solo",
+"true_musteline",
+"weasel"
+]
+},
+{
+"id": "1023509",
+"text": "The image is a multi-panel comic strip. The first panel shows a character lying on the ground, surrounded by darkness, with a speech bubble saying 'I'm done for...'. The next panel depicts a hooded figure standing over the character, with a speech bubble saying 'You're not done for, you're just beginning.'. The following panels show a conversation between the hooded figure and another character, where the hooded figure mentions 'I'm the guardian of the realm of darkness'. The dialogue continues with the hooded figure expressing that the character has been chosen for a task. The final panels depict a group of characters, including a white-furred creature, a goat, a human, and a lizard, discussing a plan to 'defeat the darkness'. The comic ends with a textual note saying 'there is light'.",
+"gt": [
+"bovid",
+"caprine",
+"dialogue",
+"fur",
+"goat",
+"human",
+"lizard",
+"mammal",
+"reptile",
+"scalie",
+"text",
+"white_body",
+"white_fur"
+]
+},
+{
+"id": "1078019",
+"text": "The image showcases two anthropomorphic rabbits. The one on the left has a confident and slightly playful expression, with teal eyes and a blush on its cheeks. It's wearing a coat and holding a small plushie. The rabbit on the right appears to be more surprised or taken aback, with wide open blue eyes. Both rabbits seem to be in a close and intimate setting, suggesting a romantic or close relationship between them.",
+"gt": [
+"anthro",
+"blue_eyes",
+"blush",
+"clothed",
+"clothing",
+"duo",
+"lagomorph",
+"leporid",
+"mammal",
+"plushie",
+"rabbit",
+"romantic",
+"romantic_couple",
+"teal_eyes"
+]
+},
+{
+"id": "1197112",
+"text": "The image showcases a unique, animated pegasus character. This equine has a striking appearance with a grey body, blue eyes, and long, flowing blue hair. The pegasus has a cutie mark, a red rose tattoo, on its flank. It possesses feathered wings and a pair of hooves, characteristic of its equine species. The character is depicted in a standing pose, with its wings slightly raised. The background is a simple, muted grey, allowing the character to be the focal point.",
+"gt": [
+"blue_eyes",
+"blue_hair",
+"cutie_mark",
+"equid",
+"equine",
+"feathered_wings",
+"feathers",
+"grey_background",
+"grey_body",
+"hair",
+"hasbro",
+"hooves",
+"mammal",
+"my_little_pony",
+"pegasus",
+"solo",
+"standing",
+"wings"
+]
+},
+{
+"id": "1325009",
+"text": "The image showcases an anthropomorphic tiger with striking blue eyes. He is depicted in a muscular and confident pose, with one hand raised to his head in a thoughtful or playful gesture. The tiger has a white chest with a tuft of fur, and his fur is striped in the traditional tiger pattern. He is wearing dark blue shorts, and his muscular physique is accentuated by the lighting in the background, which creates a countershading effect. The overall mood of the image is one of confidence and playfulness.",
+"gt": [
+"anthro",
+"blue_eyes",
+"bottomwear",
+"chest_tuft",
+"clothed",
+"clothing",
+"countershading",
+"felid",
+"fur",
+"hand_on_head",
+"male",
+"mammal",
+"muscular",
+"muscular_anthro",
+"muscular_male",
+"pantherine",
+"shorts",
+"solo",
+"stripes",
+"tiger",
+"topless",
+"tuft"
+]
+},
+{
+"id": "1368659",
+"text": "The image showcases a dark, ethereal creature with feathered wings, reminiscent of a horse, set against a stark black background. The creature has a feral expression, with its mouth open, revealing sharp teeth. Its long, flowing white hair contrasts with its dark body, and it appears to be in a dynamic pose, possibly in mid-flight or movement. The creature's eyes are not visible, adding to its mysterious and enigmatic aura.",
+"gt": [
+"ambiguous_gender",
+"black_background",
+"equid",
+"equine",
+"feathered_wings",
+"feathers",
+"feral",
+"hair",
+"horse",
+"mammal",
+"open_mouth",
+"solo",
+"teeth",
+"white_hair",
+"wings"
+]
+},
+{
+"id": "1624724",
+"text": "The image showcases a cartoonish, smiling creature with large, round eyes and a prominent red nose. It has a tan body with spots and possesses a unique, crosshaped mouth. The creature appears to be floating or hovering against a simple white background.",
+"gt": [
+"red_nose",
+"smile",
+"solo",
+"tan_body"
+]
+},
+{
+"id": "1771945",
+"text": "The image showcases an animated character, presumably female, with canine features. She wears a white top with a blue hoodie and a furry collar. The character has green eyes and a somewhat smirking expression. The background is simple, predominantly a gradient of pink to purple. The character's pose is relaxed, with her hands resting on her hips. The image is labeled with tags indicating it's an anthropomorphic character with big breasts, wearing clothing, and has fur. The character is also depicted as female with green eyes, has a hairstyle, and is standing. The overall mood of the image is playful and confident.",
+"gt": [
+"anthro",
+"canid",
+"canine",
+"clothed",
+"clothing",
+"female",
+"fur",
+"green_eyes",
+"hoodie",
+"mammal",
+"smile",
+"smirk",
+"standing",
+"topwear"
+]
+},
+{
+"id": "1874780",
+"text": "The image showcases an animated character, which appears to be a red panda with long brown hair, expressing a strong emotion. The character has its mouth wide open, revealing its teeth, and its eyes are wide, suggesting surprise or determination. Above the character, there's a text that reads 'Let's do this!', indicating motivation or encouragement.",
+"gt": [
+"ailurid",
+"brown_hair",
+"hair",
+"mammal",
+"open_mouth",
+"red_panda",
+"solo",
+"teeth"
+]
+},
+{
+"id": "2021552",
+"text": "The image showcases two anthropomorphic characters. On the left is a rabbit-like creature dressed in a white shirt and black pants, standing with crossed arms. On the right is a fox-like character wearing blue overalls and a white shirt, looking towards the rabbit with a slightly open mouth. The background is a simple grey, and both characters have distinct features such as fur, facial markings, and claws.",
+"gt": [
+"anthro",
+"bottomwear",
+"canid",
+"canine",
+"claws",
+"clothed",
+"clothing",
+"crossed_arms",
+"duo",
+"facial_markings",
+"fox",
+"fur",
+"grey_background",
+"head_markings",
+"lagomorph",
+"leporid",
+"looking_at_another",
+"mammal",
+"markings",
+"overalls",
+"pants",
+"rabbit",
+"shirt",
+"standing",
+"topwear"
+]
+},
+{
+"id": "2034167",
+"text": "The image showcases a vibrant, animated character that appears to be a fusion of a canine and a humanoid. The character has striking blue eyes, a blue nose, and a purple body with white fur. The character's fur is adorned with vivid pink and blue stripes, and it has a playful, open-mouthed expression. The character's tail is long and curved, with a mix of blue and pink hues. The background is simple, allowing the character to be the focal point. The character appears to be in a dynamic pose, possibly mid-stride or jump.",
+"gt": [
+"blue_eyes",
+"blue_nose",
+"canid",
+"canine",
+"fur",
+"mammal",
+"open_mouth",
+"purple_body",
+"solo",
+"white_body",
+"white_fur"
+]
+},
+{
+"id": "2141904",
+"text": "The image showcases a bear-like character set against a backdrop of a starry space. The character is depicted in a walking pose, wearing a red dress with a heart symbol on it. Above the character, there's a handwritten text that reads, 'I'll give them shelter, like you've done for me', and below the character, the text continues with 'And I know, I'm not alone'. The character has a slightly chubby physique and a cheerful expression.",
+"gt": [
+"<3",
+"bear",
+"mammal",
+"slightly_chubby",
+"solo",
+"space",
+"ursine",
+"walking"
+]
+},
+{
+"id": "2291202",
+"text": "Mark, the Eastern Dragon, exudes a unique charm with his blue eyes and pink nose. His long tail and three toes are distinctive features. Dressed in a formal suit, he stands tall, showcasing his anthropomorphic nature. His playful demeanor is evident from his open mouth and tongue sticking out, while his fingers playfully gesture around.",
+"gt": [
+"3_toes",
+"5_fingers",
+"anthro",
+"blue_eyes",
+"dragon",
+"eastern_dragon",
+"feet",
+"fingers",
+"horn",
+"male",
+"open_mouth",
+"pink_nose",
+"smile",
+"solo",
+"tail",
+"teeth",
+"toes",
+"tongue"
+]
+},
+{
+"id": "2375623",
+"text": "The image showcases a male anthropomorphic bird character with striking red eyes, wearing a crown and a hat. He is seen taking a selfie with a phone, and his body is adorned with grey feathers. The background is a blend of dark shades, giving a mysterious ambiance.",
+"gt": [
+"anthro",
+"avian",
+"bird",
+"clothing",
+"feathers",
+"grey_body",
+"grey_feathers",
+"hat",
+"headgear",
+"headwear",
+"male",
+"phone",
+"red_eyes",
+"selfie",
+"solo"
+]
+},
+{
+"id": "2750425",
+"text": "The image showcases a blue anthro canine character, possibly a wolf or a husky, with brown eyes. He is wearing a black t-shirt and a backward baseball cap. The character is adjusting his pink sunglasses with his right hand. The background consists of a black countershading with a large pink and yellow circular design. The character's fur is predominantly blue with some white and black accents. He also has a black hat with a white logo on it.",
+"gt": [
+"anthro",
+"backwards_baseball_cap",
+"backwards_hat",
+"baseball_cap",
+"blue_body",
+"blue_fur",
+"brown_eyes",
+"canid",
+"canine",
+"canis",
+"clothing",
+"countershading",
+"domestic_dog",
+"eyewear",
+"fur",
+"hat",
+"headgear",
+"headwear",
+"husky",
+"male",
+"mammal",
+"nordic_sled_dog",
+"shirt",
+"solo",
+"spitz",
+"sunglasses",
+"topwear",
+"wolf"
+]
+},
+{
+"id": "3007786",
+"text": "The image showcases a cartoon representation of a mustelid, possibly an otter, with a playful expression. The creature has large blue eyes, a pink nose, and a purple tuft of hair on its head. It is sticking its tongue out, giving it a cheeky look. The background is a light turquoise with bubbles, suggesting a playful or aquatic setting. The character's face is detailed with whiskers, and there's a signature at the bottom right corner reading '@MyTigerTail'.",
+"gt": [
+"ambiguous_gender",
+"blue_eyes",
+"hair",
+"mammal",
+"mustelid",
+"otter",
+"purple_hair",
+"solo",
+"tongue",
+"tongue_out"
+]
+},
+{
+"id": "3112289",
+"text": "The image showcases a detailed sketch of a bear character, possibly a polar bear, dressed in a suit with a bow tie. The bear has thick eyebrows and is seen smiling, with clawed fingers prominently displayed. The character is wearing eyewear, possibly a monocle, and there's a sense of sophistication and confidence emanating from the sketch.",
+"gt": [
+"anthro",
+"bear",
+"bow_tie",
+"clawed_fingers",
+"claws",
+"clothing",
+"eyebrows",
+"eyewear",
+"mammal",
+"monocle",
+"polar_bear",
+"smile",
+"solo",
+"suit",
+"thick_eyebrows",
+"ursine"
+]
+},
+{
+"id": "3120364",
+"text": "The image showcases an anthropomorphic character, possibly a fox or a similar canine, with a green body and fur. The character has a pair of green eyes that appear slightly tired or weary. The character is adorned with a pair of green horns protruding from its head. The character's fur is a mix of green and grey, and it seems to be resting its head on its paw, giving off a relaxed yet contemplative vibe.",
+"gt": [
+"anthro",
+"canid",
+"canine",
+"fox",
+"fur",
+"green_body",
+"green_eyes",
+"green_fur",
+"grey_body",
+"grey_fur",
+"horn",
+"mammal",
+"solo",
+"tired"
+]
+},
+{
+"id": "3266737",
+"text": "The image showcases an anthropomorphic fox character, standing in a dynamic pose. The fox has a fierce expression, with red eyes and a scar on its face. It is equipped with modern clothing, including a jacket, gloves, and boots. The fox is also holding a blue blade, suggesting it might be a warrior or a fighter. The overall color palette consists of earthy tones, with the fox's brown fur and the beige background.",
+"gt": [
+"anthro",
+"blade",
+"boots",
+"brown_body",
+"brown_fur",
+"canid",
+"canine",
+"clothing",
+"footwear",
+"fox",
+"fur",
+"mammal",
+"red_eyes",
+"scar",
+"solo",
+"weapon"
+]
+},
+{
+"id": "3285630",
+"text": "The image showcases an anthropomorphic feline character dressed in a formal attire. The character has a unique hairstyle with a large bun on top and black fur. The feline is wearing a teal shirt, a white tie, and a beige vest. He is holding a white mug in his right hand. The background is simple and transparent, allowing the character to be the main focus.",
+"gt": [
+"alpha_channel",
+"anthro",
+"clothed",
+"clothing",
+"felid",
+"feline",
+"fingers",
+"fur",
+"hair",
+"male",
+"mammal",
+"solo"
+]
+},
+{
+"id": "3365195",
+"text": "The image showcases a fantastical character, presumably a female dragon, adorned in a golden and white ensemble. She has striking blue hair, golden horns, and a pair of large wings. The character is seen in various poses, with one of her hands gracefully extended, and her wings spread wide. The background is dark, emphasizing the character's radiant appearance. The word 'ADOPTABLE' is prominently displayed, suggesting that this might be a character from a game or a platform where users can adopt or purchase them.",
+"gt": [
+"blue_hair",
+"dragon",
+"female",
+"hair",
+"solo",
+"wings"
+]
+},
+{
+"id": "3435907",
+"text": "Dominique, a muscular female anthropomorphic canine with blonde hair, is depicted in a confident pose. She wears a yellow sports bra and a green camouflage skirt. She has a beverage can in her hand and is wearing sunglasses. The background contains various social media icons, and there's textual information about her on the left side, detailing her age, gender, sexual orientation, nationality, breed, likes, dislikes, and other attributes.",
+"gt": [
+"anthro",
+"blonde_hair",
+"canid",
+"canine",
+"canis",
+"domestic_dog",
+"female",
+"hair",
+"mammal",
+"muscular",
+"muscular_female",
+"text"
+]
+}
+]

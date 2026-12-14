@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+/assets/
+*.part
+.env
+runs/

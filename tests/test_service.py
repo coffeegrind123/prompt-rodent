@@ -491,7 +491,8 @@ class ReproductionTest(unittest.TestCase):
         source = read_hashes("source_sha256.txt")
         built = read_hashes("built_sha256.txt")
         content = read_hashes("built_content_sha256.txt")
-        self.assertEqual(len(source), 215)
+        self.assertEqual(len(source), 219)
+        self.assertEqual(sum(p.startswith("era_src/") for p in source), 4)
         self.assertEqual(sum(p.startswith("lode/") for p in source), 214)
         self.assertIn("ce/train.jsonl.gz", source)
         self.assertNotIn("lode/2024-03_grouped.jsonl", source)
@@ -553,6 +554,41 @@ class UnwantedTagsTest(unittest.TestCase):
         with mock.patch.object(build_dataset, "UNWANTED", pattern):
             self.assertFalse(build_dataset.usable(row))
             self.assertTrue(build_dataset.usable({**row, "tag_string": "fox solo"}))
+
+class EraOutputTest(unittest.TestCase):
+    def test_output_tags_get_era_names(self):
+        import tempfile
+        from rodent import pipeline
+
+        with tempfile.TemporaryDirectory() as d:
+            path = _era_table(d)
+            pipeline._era_table.cache_clear()
+            with mock.patch.object(pipeline, "ERA_TABLE_PATH", path):
+                tags, dropped = pipeline.to_era_names(["adult", "k9", "canine", "made_up", "young_adult"])
+            pipeline._era_table.cache_clear()
+        # adult -> young_adult (rename), k9 -> canine (alias), duplicates collapse.
+        self.assertEqual(tags, ["young_adult", "canine"])
+        self.assertEqual(dropped, ["made_up"])
+
+    def test_no_table_passes_tags_through(self):
+        from rodent import pipeline
+
+        pipeline._era_table.cache_clear()
+        with mock.patch.object(pipeline, "ERA_TABLE_PATH", "/nonexistent/era.json.gz"):
+            self.assertEqual(pipeline.to_era_names(["fox", "made_up"]), (["fox", "made_up"], []))
+        pipeline._era_table.cache_clear()
+
+class VisualTagsTest(unittest.TestCase):
+    def test_non_visual_tags_are_filtered(self):
+        from rodent import pipeline
+
+        types = {"animated": "meta", "2022": "meta", "16:9": "meta", "url": "meta", "short_playtime": "meta",
+                 "3d_animation": "meta", "sketch": "meta", "monochrome": "meta", "english_text": "meta",
+                 "digital_media_(artwork)": "meta", "eyes": "invalid", "sibling_(lore)": "lore",
+                 "fox": "species", "smile": "general"}
+        with mock.patch.object(pipeline, "get_tag_type_name", types.get):
+            visual = {t for t in types if pipeline.is_visual(t)}
+        self.assertEqual(visual, {"sketch", "monochrome", "english_text", "digital_media_(artwork)", "fox", "smile"})
 
 
 if __name__ == "__main__":

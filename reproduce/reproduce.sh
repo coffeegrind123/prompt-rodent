@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild the released prompt-rodent classifier from scratch, in Docker.
 #
-#   reproduce/reproduce.sh [--data built|source] [--evaluate] [--smoke]
+#   reproduce/reproduce.sh [--data built|source] [--retrieval] [--evaluate] [--smoke]
 #                          [--volume NAME] [--image NAME] [--no-build]
 #
 # Steps, each skipped when its output is already complete (so a stopped run
@@ -22,7 +22,10 @@
 #      (about 3 h on an RTX 4090, ~7 GB VRAM, ~5 GB RAM)
 #   5. calibrate the auto-add thresholds
 #   6. compare it with the released classifier, offline
-#   7. --evaluate: run the full pipeline (DeepSeek, your key) over the test and
+#   7. --retrieval: download e621's 2024-04-07 export (1.25 GB) and rebuild the
+#      retrieval tables (training/build_retrieval.py; about 4 h on CPU, mostly
+#      FastText), then compare them with the released ones
+#   8. --evaluate: run the full pipeline (DeepSeek, your key) over the test and
 #      dev sets with your classifier, and score it next to the release's runs
 #
 # Needs: Docker with the NVIDIA runtime (an NVIDIA GPU), about 15 GB free on
@@ -37,6 +40,7 @@ set -euo pipefail
 
 DATA=built
 EVALUATE=0
+RETRIEVAL=0
 SMOKE=0
 VOLUME=rodent-train
 IMAGE=prompt-rodent
@@ -45,11 +49,12 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --data) DATA=$2; shift 2 ;;
     --evaluate) EVALUATE=1; shift ;;
+    --retrieval) RETRIEVAL=1; shift ;;
     --smoke) SMOKE=1; shift ;;
     --volume) VOLUME=$2; shift 2 ;;
     --image) IMAGE=$2; shift 2 ;;
     --no-build) BUILD=0; shift ;;
-    -h|--help) sed -n '2,37p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,41p' "$0"; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -138,8 +143,17 @@ run --network none -e RODENT_CLASSIFIER_DIR="$OUT" "$IMAGE" \
 step "6. compare with the released classifier"
 run --network none "$IMAGE" python -m training.compare_model "$OUT" /data/model
 
+if [ "$RETRIEVAL" = 1 ]; then
+  step "7. retrieval tables from NoobAI-XL's e621 snapshot"
+  run "$IMAGE" python -m training.fetch_data retrieval --dest /data
+  if ! run "$IMAGE" test -f /data/retrieval/fasttext.bin; then
+    run --network none "$IMAGE" python -m training.build_retrieval /data/era_src /data/retrieval --threads 4
+  fi
+  run --network none "$IMAGE" python -m training.compare_retrieval /data/retrieval /data/model/retrieval
+fi
+
 if [ "$EVALUATE" = 1 ]; then
-  step "7. evaluate with DeepSeek (test and dev sets)"
+  step "8. evaluate with DeepSeek (test and dev sets)"
   run -e RODENT_CLASSIFIER_DIR="$OUT" -e RODENT_DEEPSEEK_KEY \
     -e RODENT_DEEPSEEK_PROXY -e RODENT_DEEPSEEK_PROXY_COUNTRIES -e RODENT_DEEPSEEK_REQUIRE_PROXY \
     "$IMAGE" sh -c 'mkdir -p /data/eval && python -m rodent.batch /data/eval/mine.json \

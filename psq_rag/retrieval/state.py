@@ -18,6 +18,15 @@ from rodent.exact_index import ExactCosineIndex
 # would put the Space's own app.py and psq_rag on the import path).
 import os
 ASSET_DIR = pathlib.Path(os.environ.get("RODENT_ASSET_DIR", "/assets/space"))
+# rodent: RODENT_RETRIEVAL_DIR holds the retrieval tables rebuilt from
+# NoobAI-XL's own e621 snapshot (training/build_retrieval.py): tags.csv,
+# implications.csv, tfidf.joblib, fasttext.bin. The Space's originals mix older
+# e621 naming into the vocabulary (docs/results.md, "Retrieval").
+# By default they are taken from <asset dir>/../model/retrieval, where
+# fetch_assets.py puts them; the Space's originals only when that is missing.
+_default_retrieval = ASSET_DIR.parent / "model" / "retrieval"
+RETRIEVAL_DIR = os.environ.get("RODENT_RETRIEVAL_DIR") or (
+    str(_default_retrieval) if (_default_retrieval / "tags.csv").is_file() else "")
 TFIDF_PATH = ASSET_DIR / "tf_idf_files_420.joblib"
 NSFW_CSV_PATH = ASSET_DIR / "word_rating_probabilities.csv"
 NSFW_THRESHOLD = 0.95
@@ -26,6 +35,12 @@ HNSW_TAG_PATH = ASSET_DIR / "tfidf_hnsw_tags.bin"
 FASTTEXT_MODEL_PATH = ASSET_DIR / "e621FastTextModel010Replacement_small.bin"
 TAG_ALIASES_PATH = ASSET_DIR / "fluffyrock_3m.csv"
 TAG_IMPLICATIONS_PATH = ASSET_DIR / "tag_implications-2023-07-20.csv"
+if RETRIEVAL_DIR:
+    _retrieval = pathlib.Path(RETRIEVAL_DIR)
+    TFIDF_PATH = _retrieval / "tfidf.joblib"
+    FASTTEXT_MODEL_PATH = _retrieval / "fasttext.bin"
+    TAG_ALIASES_PATH = _retrieval / "tags.csv"
+    TAG_IMPLICATIONS_PATH = _retrieval / "implications.csv"
 
 _tfidf_components: Optional[Dict[str, Any]] = None
 _nsfw_tags: Optional[Set[str]] = None
@@ -54,6 +69,7 @@ TAG_TYPE_ID_TO_NAME: Dict[int, str] = {
     5: "species",        # Species tags (e.g. canine, domestic_cat)
     6: "invalid",        # Invalid / disallowed / disambiguation-only tags
     7: "meta",           # Meta / presentation / file / style-related tags
+    8: "lore",           # rodent: e621's lore category (story facts, e.g. sibling_(lore))
 }
 
 

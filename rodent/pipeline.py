@@ -25,6 +25,7 @@ import contextvars
 import csv
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from functools import lru_cache
@@ -132,6 +133,28 @@ def _filter_min_count(tags: List[str]) -> List[str]:
     return out
 
 
+# Tags that describe nothing a still image shows, never offered or output:
+# e621's "invalid" (disambiguation stubs such as eyes, slit_(disambiguation))
+# and "lore" (story facts such as sibling_(lore)) categories, and meta tags
+# about the file rather than the picture (animation, sound, resolution, aspect
+# ratio, year, ...). Meta tags about how the image looks (sketch, monochrome,
+# comic, portrait, english_text) stay. The NoobAI-era tag table holds every
+# category; upstream's had no lore tags and no "animated", which the rebuilt
+# retrieval then offered from words like "lively" (docs/results.md, section 7).
+NON_VISUAL_TYPES = {"invalid", "lore"}
+NON_VISUAL_META = re.compile(
+    r"^(\d{4}|\d+:\d+|animated|.*_animation|animated_.*|webm|.*_playtime|no_sound|sound|sound_warning|.*_audio"
+    r"|loop|music|voice_acted|flash|url|translated|.*_request|low_res|hi_res|absurd_res|superabsurd_res"
+    r"|\d+k|widescreen|alpha_channel|thumbnail|meme|crossover|.*_\(artwork\)_.*)$")
+
+
+def is_visual(tag: str) -> bool:
+    kind = get_tag_type_name(tag)
+    if kind in NON_VISUAL_TYPES:
+        return False
+    return not (kind == "meta" and NON_VISUAL_META.match(tag))
+
+
 def _is_artist(tag: str) -> bool:
     return get_tag_type_name(tag) == "artist" or tag.startswith("by_")
 
@@ -219,7 +242,13 @@ def nsfw_tags() -> Set[str]:
     if not path.is_file():
         return set()
     with path.open(encoding="utf-8", newline="") as f:
-        return {_norm_tag_for_lookup(r["tag"]) for r in csv.DictReader(f) if r.get("tag")}
+        tags = {_norm_tag_for_lookup(r["tag"]) for r in csv.DictReader(f) if r.get("tag")}
+    # The list uses older e621 names for 11 tags (pussy_juice for vaginal_fluids,
+    # outdoor_sex for outside_sex, ...); the classifier's labels are era names.
+    table = _era_table()
+    if table is not None:
+        tags |= {hit["era"] for hit in map(table.lookup, list(tags)) if hit}
+    return tags
 
 
 @lru_cache(maxsize=1)
@@ -307,6 +336,37 @@ def run_classifier(text: str) -> Dict[str, Any]:
             "body_scores": body, "elapsed_s": time.perf_counter() - t0}
 
 
+# The e621 era table (rodent/era.py), published with the classifier. Every
+# output tag is mapped through it, so tags come out by the names NoobAI-XL
+# learned whatever stage produced them, and tags its snapshot never carried
+# are dropped. Missing table: tags pass through unchanged.
+ERA_TABLE_PATH = os.environ.get("RODENT_ERA_TABLE") or str(CLASSIFIER_DIR / "e621_era.json.gz")
+
+
+@lru_cache(maxsize=1)
+def _era_table():
+    from rodent.era import EraTable
+
+    return EraTable(ERA_TABLE_PATH) if Path(ERA_TABLE_PATH).is_file() else None
+
+
+def to_era_names(tags: List[str]) -> Tuple[List[str], List[str]]:
+    """(tags renamed to their era names, de-duplicated in order; tags the era
+    snapshot never carried, which are dropped)."""
+    table = _era_table()
+    if table is None:
+        return list(tags), []
+    out: List[str] = []
+    dropped: List[str] = []
+    for t in tags:
+        hit = table.lookup(t)
+        if hit is None:
+            dropped.append(t)
+        elif hit["era"] not in out:
+            out.append(hit["era"])
+    return out, dropped
+
+
 def _resolve_solo_body(tags: List[str], body_scores: Dict[str, float], log: Callable[[str], None]) -> List[str]:
     """One character can't be both anthro and feral. The structural stage picks
     body types from a "pick all" group and sometimes returns both for a solo
@@ -348,6 +408,7 @@ def warm() -> None:
     """Load every model and table now, not on the first request."""
     get_tag_counts()
     get_alias2tags()
+    _era_table()
     _cooc_table()
     _classifier()
     run_rewrite("a fox", lambda _m: None)
@@ -450,6 +511,7 @@ def run(prompt: str, *, use_llm: bool = True) -> Dict[str, Any]:
         candidates.append(Candidate(tag=tag, score_combined=p, score_fasttext=None, score_context=None,
                                     count=counts.get(tag), sources=["cooccurrence"]))
         have.add(tag)
+    candidates = [c for c in candidates if is_visual(_norm_tag_for_lookup(c.tag))]
     timings["retrieval"] = time.perf_counter() - t0
 
     selected: List[str] = []
@@ -487,6 +549,7 @@ def run(prompt: str, *, use_llm: bool = True) -> Dict[str, Any]:
         if t not in tags:
             tags.append(t)
     timings["implications"] = time.perf_counter() - t0
+    tags, not_era = to_era_names([t for t in tags if is_visual(t)])
     timings["total"] = time.perf_counter() - t_total
 
     return {
@@ -507,6 +570,7 @@ def run(prompt: str, *, use_llm: bool = True) -> Dict[str, Any]:
             "selected": selected,
             "direct": direct,
             "implied": implied,
+            "not_era": not_era,
         },
         "timings": {k: round(v, 3) for k, v in timings.items()},
         "log": logs,

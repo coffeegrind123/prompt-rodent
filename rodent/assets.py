@@ -25,6 +25,9 @@ ALLOWED_GLOBALS: Set[Tuple[str, str]] = {
     ("numpy", "float32"),
     ("numpy", "ndarray"),
     ("numpy.core.multiarray", "_reconstruct"),
+    # The same function under NumPy 2's module name, as the retrieval tables
+    # rebuilt by training/build_retrieval.py reference it (measured with discover).
+    ("numpy._core.multiarray", "_reconstruct"),
     ("sklearn.decomposition._truncated_svd", "TruncatedSVD"),
 }
 

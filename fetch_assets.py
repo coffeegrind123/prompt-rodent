@@ -7,7 +7,8 @@
                commit below: the retrieval tables, FastText and TF-IDF models,
                tag lists and definitions, and the published T5 rewriter.
 <dest>/model/  the prompt-rodent tag classifier with its calibrated thresholds,
-               and the e621 era table (rodent/era.py). CC BY-NC-SA 4.0: see the
+               the e621 era table (rodent/era.py), and in retrieval/ the
+               retrieval tables rebuilt from NoobAI-XL's e621 snapshot. CC BY-NC-SA 4.0: see the
                model card.
 
 Point the service at them with RODENT_ASSET_DIR=<dest>/space (the classifier
@@ -27,7 +28,7 @@ from pathlib import Path
 SPACE = "FoodDesert/Prompt_Squirrel_RAG"
 SPACE_REVISION = "8a58b5e691632f935009848810f9ab8268d32866"  # 2026-05-22
 MODEL_REPO = os.environ.get("RODENT_MODEL_REPO", "ubi39lo/prompt-rodent")
-MODEL_REVISION = os.environ.get("RODENT_MODEL_REVISION", "95aac9f564949d3dda93d78f7f7101a5447a2cc6")
+MODEL_REVISION = os.environ.get("RODENT_MODEL_REVISION", "ea0442777eebaea6e1f914f620896d37fcdd9bf5")
 CHUNK = 1 << 20
 
 SPACE_FILES = {
@@ -83,6 +84,17 @@ UPSTREAM_CLASSIFIER_FILES = {
 }
 
 
+# The retrieval tables rebuilt from NoobAI-XL's e621 snapshot
+# (training/build_retrieval.py), in the model repo under retrieval/.
+RETRIEVAL_FILES = {
+    "tags.csv": "daf0ade71c0f5bc91b2df21b377bd630cc8d30ae0f59677ab5f8d6aaa29604c0",
+    "implications.csv": "b8465a6241f452e55422119a592336e7b6093e6d503ad3dfb8d6f5b678d611d7",
+    "tfidf.joblib": "77b2e53fbde08ea4e419dcaa5265ef54659e66d123d929af9775445ee27aec0a",
+    "fasttext.bin": "930d09989e04b9bd83391fea334444dd7c392340526b133019386312e49b1c8d",
+    "build.json": "83adee040432b856a2d51b577f1fac6be4e70f29ca61bf7445df1679cabd3806",
+}
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -129,6 +141,9 @@ def main(argv) -> int:
     if not args.skip_model:
         for path, digest in MODEL_FILES.items():
             fetch(f"https://huggingface.co/{MODEL_REPO}/resolve/{MODEL_REVISION}/{path}", dest / "model" / path, digest)
+        for name, digest in RETRIEVAL_FILES.items():
+            fetch(f"https://huggingface.co/{MODEL_REPO}/resolve/{MODEL_REVISION}/retrieval/{name}",
+                  dest / "model" / "retrieval" / name, digest)
     print("all files present and verified")
     return 0
 

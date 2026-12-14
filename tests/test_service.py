@@ -525,6 +525,35 @@ class ReproductionTest(unittest.TestCase):
             self.assertEqual(content_sha256(a), content_sha256(b))
             self.assertEqual(content_sha256(a), hashlib.sha256(b"same rows\n").hexdigest())
 
+class UnwantedTagsTest(unittest.TestCase):
+    RELEASE_PATTERN = "(young|cub|child|loli|shota|teen|baby|infant|toddler|^kid|_kid|minor|underage)"
+
+    def test_shipped_list_is_the_release_rule(self):
+        from training import build_dataset
+        from training.verify_build import unwanted_is_release
+
+        self.assertEqual(build_dataset.load_unwanted(os.path.join("training", "unwanted_tags.txt")).pattern,
+                         self.RELEASE_PATTERN)
+        self.assertTrue(unwanted_is_release())
+
+    def test_custom_list_drops_matching_posts(self):
+        import tempfile
+        from training import build_dataset
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "unwanted.txt")
+            with open(path, "w") as f:
+                f.write("# comment\n\nloli\nscat|feces\n")
+            pattern = build_dataset.load_unwanted(path)
+            with open(os.path.join(d, "empty.txt"), "w") as f:
+                f.write("# nothing\n\n")
+            with self.assertRaises(SystemExit):
+                build_dataset.load_unwanted(os.path.join(d, "empty.txt"))
+        row = {"response_finish_reason": "STOP", "brief_summary": "x", "tag_string": "fox scat solo"}
+        with mock.patch.object(build_dataset, "UNWANTED", pattern):
+            self.assertFalse(build_dataset.usable(row))
+            self.assertTrue(build_dataset.usable({**row, "tag_string": "fox solo"}))
+
 
 if __name__ == "__main__":
     unittest.main()

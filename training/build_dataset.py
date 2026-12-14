@@ -33,7 +33,8 @@ Usage (python -I, in a throwaway container with the data volume):
       seeded sample of that directory's train rows (and its posts in full.jsonl.gz)
 
 Rows are skipped when Gemini refused (no captions), the post is deleted, or any
-tag names or implies a minor. Tags map to NoobAI's era names through the era
+tag matches training/unwanted_tags.txt (by default: anything naming or implying
+a minor). Tags map to NoobAI's era names through the era
 table (rodent/era.py); only general (0) and species (5) tags are kept, and tags the era data
 never carried are dropped. Posts in exclude_ids (the test sets) never enter any
 split. The split is by a hash of the post id, as in build_t5_rewrite_dataset.py.
@@ -48,8 +49,22 @@ import re
 import sys
 from collections import Counter
 
-# Tags that name or imply a minor. A post carrying any is dropped.
-MINOR = re.compile(r"(young|cub|child|loli|shota|teen|baby|infant|toddler|^kid|_kid|minor|underage)")
+# training/unwanted_tags.txt (or the file RODENT_UNWANTED_TAGS names): one
+# regex per line. A post with any matching tag is dropped, and a matching tag
+# is never a target. The shipped list excludes minors.
+UNWANTED_TAGS_PATH = os.environ.get("RODENT_UNWANTED_TAGS") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "unwanted_tags.txt")
+
+
+def load_unwanted(path: str) -> "re.Pattern[str]":
+    with open(path, encoding="utf-8") as f:
+        lines = [ln.strip() for ln in f if ln.strip() and not ln.lstrip().startswith("#")]
+    if not lines:
+        raise SystemExit(f"{path}: no patterns (an empty list would exclude nothing; refusing)")
+    return re.compile("(" + "|".join(lines) + ")")
+
+
+UNWANTED = load_unwanted(UNWANTED_TAGS_PATH)
 KEEP_CATEGORIES = {0: "general", 5: "species"}
 CAPTION_FIELDS = {
     "caption_short": "brief_summary",
@@ -98,7 +113,7 @@ def usable(r) -> bool:
         return False
     if r.get("is_deleted") == "t":
         return False
-    return not any(MINOR.search(t) for t in (r.get("tag_string") or "").split())
+    return not any(UNWANTED.search(t) for t in (r.get("tag_string") or "").split())
 
 
 def split_name(post_id) -> str:
@@ -148,7 +163,7 @@ def cmd_build(era_path, exclude_path, out_dir, paths):
                 e = era.get(t)
                 if not e or e["category"] not in KEEP_CATEGORIES:
                     continue
-                if MINOR.search(e["era"]):
+                if UNWANTED.search(e["era"]):
                     continue
                 cats[KEEP_CATEGORIES[e["category"]]].add(e["era"])
             tags = sorted(set().union(*cats.values()))

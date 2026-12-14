@@ -1,0 +1,24 @@
+# Unwanted tags: one regular expression per line, matched (search, not full
+# match) against every raw e621 tag of a post and every era tag.
+#   - A post carrying any matching tag is dropped from all splits: the model
+#     never sees its captions.
+#   - A matching tag is never a training target.
+# Lines starting with # and blank lines are ignored. Add a line to exclude more
+# content, e.g. "scat|feces". Any change makes a different training set, so a
+# rebuild no longer matches the released one (reproduce.sh reports it as custom).
+#
+# The lines below exclude anything that names or implies a minor. They are the
+# reason the released model and data can be published at all; keep them.
+young
+cub
+child
+loli
+shota
+teen
+baby
+infant
+toddler
+^kid
+_kid
+minor
+underage

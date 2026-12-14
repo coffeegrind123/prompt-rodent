@@ -49,7 +49,8 @@ trained on all ratings: the original was trained on SFW captions only.
 - **Run:** one epoch, batch 32, learning rate 3e-5, fp16, seed 42. 62,500
   steps, 174 minutes on one RTX 4090.
 - **Excluded from training:**
-  - posts whose tags name or imply a minor (the whole post);
+  - posts whose tags name or imply a minor (the whole post; the patterns are
+    `training/unwanted_tags.txt` in the GitHub repository);
   - Gemini refusals;
   - deleted posts;
   - every post in the evaluation sets.

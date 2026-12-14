@@ -4,7 +4,9 @@
 
 Compares <root>/full_lode, <root>/ce_built and <root>/mix_full with
 reference/built_content_sha256.txt (.gz files by their decompressed content).
-Exit 0 when every file matches, 1 otherwise.
+Exit 0 when every file matches, 1 otherwise. With an edited
+training/unwanted_tags.txt the build is custom: differences are reported and
+exit is 0.
 """
 from __future__ import annotations
 
@@ -17,6 +19,14 @@ from pathlib import Path
 from training.fetch_data import read_hashes
 
 CHUNK = 1 << 20
+UNWANTED_TAGS = Path(__file__).resolve().parent / "unwanted_tags.txt"
+# The unwanted-tags list the release was built with. Another list builds a
+# different training set by design, so a mismatch then is expected, not an error.
+RELEASE_UNWANTED_SHA256 = "586451af82bbb3fa0ec73d93c4aee5d0c8afdb01b9e0c7dbf2a5e01d975ace8e"
+
+
+def unwanted_is_release() -> bool:
+    return hashlib.sha256(UNWANTED_TAGS.read_bytes()).hexdigest() == RELEASE_UNWANTED_SHA256
 
 
 def content_sha256(path: Path) -> str:
@@ -43,6 +53,10 @@ def main(argv) -> int:
         ok = got == expected
         bad += not ok
         print(f"{'same    ' if ok else 'DIFFERS '} {rel}" + ("" if ok else f"  expected {expected} got {got}"))
+    if not unwanted_is_release():
+        print(f"training/unwanted_tags.txt differs from the release's: this is a custom build, "
+              f"so differences from the release are expected ({bad} file(s) differ)")
+        return 0
     print("the rebuild matches the released training input" if not bad else f"{bad} file(s) differ")
     return 1 if bad else 0
 

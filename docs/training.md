@@ -22,6 +22,11 @@ It needs Docker with an NVIDIA GPU. The script:
 All of it happens on one Docker volume (`rodent-train`). Rerunning skips the
 steps that are already done.
 
+To exclude more content, add patterns to `training/unwanted_tags.txt` and use
+`--data source`. The release's training input was filtered with the shipped
+list, so an edited list can't use the download; the script says so, and
+reports the rebuild as custom instead of failing its hash check.
+
 Secrets come only from your environment: `HF_TOKEN` (optional),
 `RODENT_DEEPSEEK_KEY` (`--evaluate` only), and the optional proxy settings.
 Nothing is written to the volume or the repository.
@@ -93,8 +98,9 @@ python -m training.verify_build --root /data
 ```
 
 What the build does:
-- drops a post when any tag names or implies a minor, when Gemini refused,
-  or when the post was deleted;
+- drops a post when any tag matches `training/unwanted_tags.txt` (shipped:
+  anything naming or implying a minor), when Gemini refused, or when the post
+  was deleted;
 - maps tags to era names and keeps general and species tags;
 - drops the evaluation posts;
 - splits by a hash of the post id.

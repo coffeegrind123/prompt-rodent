@@ -16,6 +16,8 @@
 #        source  download the raw captions at their pinned revisions (21.9 GB),
 #                map tags to era names, build and mix them exactly as the
 #                release was built, and check the result is identical
+#      Edit training/unwanted_tags.txt to exclude more content; that needs
+#      --data source, and the result is a custom build, not the release's data.
 #   4. train the classifier with the release's command and seed
 #      (about 3 h on an RTX 4090, ~7 GB VRAM, ~5 GB RAM)
 #   5. calibrate the auto-add thresholds
@@ -76,6 +78,13 @@ step "2. the Space's files, the upstream classifier, the released classifier"
 run "$IMAGE" python fetch_assets.py --dest /data --upstream-classifier
 
 step "3. training data ($DATA)"
+RELEASE_UNWANTED=$(sed -n 's/^RELEASE_UNWANTED_SHA256 = "\(.*\)"$/\1/p' "$REPO/training/verify_build.py")
+if [ "$(sha256sum < "$REPO/training/unwanted_tags.txt" | cut -d' ' -f1)" != "$RELEASE_UNWANTED" ]; then
+  echo "training/unwanted_tags.txt differs from the release's: building custom training data"
+  if [ "$DATA" = built ]; then
+    echo "the downloadable training input was filtered with the release's list; use --data source" >&2; exit 2
+  fi
+fi
 if [ "$DATA" = built ]; then
   run "$IMAGE" python -m training.fetch_data built --dest /data
 else

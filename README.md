@@ -73,7 +73,7 @@ used, but only to decide how hard to look for those tags.
 | Base | ModernBERT-base | the upstream classifier (encoder and shared head rows) |
 | Training captions | CaptionEmporium, SFW | lodestones/e621-captions (all ratings, Gemini) + CaptionEmporium, 2M posts sampled from 4.3M |
 | Labels | 6,395 | 18,149 (every era tag with ≥ 100 posts) |
-| Minors | n/a (SFW data) | every post whose tags name or imply a minor dropped from all splits |
+| Unwanted content | n/a (SFW data) | every post with a tag in `training/unwanted_tags.txt` dropped from all splits; the shipped list excludes minors |
 
 On lodestones NSFW 50, F1 went 0.431 → 0.457 and explicit-tag recall 0.32 →
 0.37 from the classifier alone, with SFW sets within noise.
@@ -240,6 +240,13 @@ reproduce/reproduce.sh                  # downloads the exact training input, tr
 reproduce/reproduce.sh --data source    # rebuilds that input from the raw caption datasets, checked identical
 reproduce/reproduce.sh --evaluate       # also scores the full pipeline with DeepSeek (RODENT_DEEPSEEK_KEY)
 ```
+
+To leave out more content from your own model, add patterns to
+`training/unwanted_tags.txt` (one regex per line, e.g. `scat|feces`) and run
+with `--data source`. A post carrying any matching tag is dropped, and a
+matching tag is never predicted. The shipped list excludes anything that names
+or implies a minor. An edited list makes a custom build, which the script
+reports as such instead of comparing it with the release.
 
 What's pinned, and what is only close (the GPU training itself isn't
 bit-deterministic): [`docs/training.md`](docs/training.md). The training

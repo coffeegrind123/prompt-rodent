@@ -66,8 +66,9 @@ knows a tag only by its training-era name, so:
 Rules:
 
 - **Rows dropped:** Gemini refused (no captions), the post was deleted, or any
-  tag names or implies a minor. The minor filter drops the whole post, not
-  just the tag.
+  tag matches `training/unwanted_tags.txt`; the shipped list catches anything
+  naming or implying a minor. The filter drops the whole post, not just the
+  tag, and a matching tag is never a target.
 - **Test posts never enter any split.**
 - **Splits:** train / val / test by a hash of the post id, so every caption of
   one post lands in the same split.

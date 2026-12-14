@@ -1,6 +1,6 @@
 """Download everything the service needs, and check every file's SHA-256.
 
-    python fetch_assets.py [--dest assets] [--skip-model]
+    python fetch_assets.py [--dest assets] [--skip-model] [--upstream-classifier]
 
 <dest>/space/  files from the upstream Prompt Squirrel RAG Space
                (FoodDesert/Prompt_Squirrel_RAG, Apache-2.0), pinned to the
@@ -26,8 +26,8 @@ from pathlib import Path
 
 SPACE = "FoodDesert/Prompt_Squirrel_RAG"
 SPACE_REVISION = "8a58b5e691632f935009848810f9ab8268d32866"  # 2026-05-22
-MODEL_REPO = os.environ.get("RODENT_MODEL_REPO", "HF_OWNER/prompt-rodent")
-MODEL_REVISION = os.environ.get("RODENT_MODEL_REVISION", "main")
+MODEL_REPO = os.environ.get("RODENT_MODEL_REPO", "ubi39lo/prompt-rodent")
+MODEL_REVISION = os.environ.get("RODENT_MODEL_REVISION", "95aac9f564949d3dda93d78f7f7101a5447a2cc6")
 CHUNK = 1 << 20
 
 SPACE_FILES = {
@@ -69,6 +69,19 @@ MODEL_FILES = {
     "e621_era.json.gz": "eb125317db66678707481bbe5224cac4724878de6643584ebd45744f536705d1",
 }
 
+# Prompt Squirrel RAG's own classifier, which training starts from
+# (--upstream-classifier). The service doesn't need it.
+UPSTREAM_CLASSIFIER = "models/finetune/tag-classifier-modernbert-full"
+UPSTREAM_CLASSIFIER_FILES = {
+    "classifier_precision_thresholds_calibrated.csv": "5fe72bbdca75653566caaf84c011a68f53145e8f6678afd0fba3e4af0c00bf93",
+    "config.json": "13abab972bff5b2a1b7db9c39109119d4b6cf3ebd29f2d3adbf235ad5a170b9c",
+    "labels.json": "1a653087d916c500ddd47bfe595873475ef4ce88f4772490530b5309af31dba2",
+    "model.safetensors": "9f120a4119c4805ff55ecafe08f1b5b5683b0aebbd7a6809fabc41bcd6f0fec0",
+    "special_tokens_map.json": "e386620cb5e9f6570fe98481fde86167b4236cdebdcc42308652574122561619",
+    "tokenizer.json": "f8afc5290f89a6ac61c759d214835ee2a89a8a5b221cd4078aabbe28027517c3",
+    "tokenizer_config.json": "e7cb600a544347011cd31309043438c57b4fe30d53bbd18d1ad337a044a02bd3",
+}
+
 
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -103,10 +116,16 @@ def main(argv) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dest", default="assets")
     ap.add_argument("--skip-model", action="store_true", help="only the Space's files")
+    ap.add_argument("--upstream-classifier", action="store_true",
+                    help="also Prompt Squirrel RAG's classifier, the starting point for training")
     args = ap.parse_args(argv[1:])
     dest = Path(args.dest)
     for path, digest in SPACE_FILES.items():
         fetch(f"https://huggingface.co/spaces/{SPACE}/resolve/{SPACE_REVISION}/{path}", dest / "space" / path, digest)
+    if args.upstream_classifier:
+        for name, digest in UPSTREAM_CLASSIFIER_FILES.items():
+            path = f"{UPSTREAM_CLASSIFIER}/{name}"
+            fetch(f"https://huggingface.co/spaces/{SPACE}/resolve/{SPACE_REVISION}/{path}", dest / "space" / path, digest)
     if not args.skip_model:
         for path, digest in MODEL_FILES.items():
             fetch(f"https://huggingface.co/{MODEL_REPO}/resolve/{MODEL_REVISION}/{path}", dest / "model" / path, digest)

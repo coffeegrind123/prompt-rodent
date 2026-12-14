@@ -1,6 +1,6 @@
 """HTTP front of the prompt-rodent pipeline.
 
-POST /tags   {"text": "...", "llm": true}   header X-DeepSeek-Key: <key> (or RODENT_DEEPSEEK_KEY)
+POST /tags   {"text": "...", "llm": true, "more_explicit": false}   header X-DeepSeek-Key: <key> (or RODENT_DEEPSEEK_KEY)
   200 {"tags": [...], "stages": {...}, "timings": {...}, "llm": {"calls", "usage"}}
   400 bad request, 401 key rejected, 402 no balance, 502 DeepSeek failed,
   503 still loading, or a proxy is required and none is configured
@@ -80,6 +80,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": f"text must be a non-empty string of at most {MAX_TEXT} characters"})
             return
         use_llm = req.get("llm", True) is not False
+        more_explicit = req.get("more_explicit", False) is True
         key = (self.headers.get(KEY_HEADER) or "").strip() or llm.default_key()
         if use_llm and not key:
             self._send(401, {"error": "No DeepSeek API key", "code": "DEEPSEEK_NO_KEY"})
@@ -91,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
         with _lock:
             state = llm.begin_request(key)
             try:
-                out = pipeline.run(text, use_llm=use_llm)
+                out = pipeline.run(text, use_llm=use_llm, more_explicit=more_explicit)
             except Exception as e:
                 log.error("pipeline failed: %s", e)
                 traceback.print_exc()

@@ -219,8 +219,11 @@ your CUDA), then `pip install -r requirements.txt`. Run
 
 ### API
 
-`POST /tags` with JSON `{"text": "...", "llm": true}` and the header
-`X-DeepSeek-Key`:
+`POST /tags` with JSON `{"text": "...", "llm": true, "more_explicit": false}`
+and the header `X-DeepSeek-Key`. `"more_explicit": true` offers DeepSeek up to
+30 extra explicit-tag candidates for that request: more explicit tags found,
+at some precision (on the dev set, explicit-tag recall 0.51 → 0.59, F1 0.515 →
+about 0.50).
 
 | Status | Meaning |
 | --- | --- |

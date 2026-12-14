@@ -151,8 +151,10 @@ class ServerTest(unittest.TestCase):
             with e:
                 return e.code, json.loads(e.read())
 
-    def fake_run(self, statuses, tags=("solo",)):
-        def run(text, use_llm=True):
+    def fake_run(self, statuses, tags=("solo",), seen=None):
+        def run(text, use_llm=True, more_explicit=False):
+            if seen is not None:
+                seen.append(more_explicit)
             state = llm._current.get()
             state.statuses.extend(statuses)
             state.calls += len(statuses)
@@ -181,6 +183,14 @@ class ServerTest(unittest.TestCase):
                 mock.patch.object(server.pipeline, "run", self.fake_run([200])):
             status, body = self.post({"text": "a fox"}, key="")
         self.assertEqual(status, 200)
+
+    def test_more_explicit_reaches_the_pipeline_only_when_true(self):
+        seen = []
+        with self.with_proxy(), mock.patch.object(server.pipeline, "run", self.fake_run([200], seen=seen)):
+            self.post({"text": "a fox", "more_explicit": True})
+            self.post({"text": "a fox", "more_explicit": "yes"})
+            self.post({"text": "a fox"})
+        self.assertEqual(seen, [True, False, False])
 
     def test_required_proxy_missing_is_503(self):
         with mock.patch.dict(os.environ, {"RODENT_DEEPSEEK_PROXY": "", "RODENT_DEEPSEEK_REQUIRE_PROXY": "1"}), \
@@ -295,6 +305,22 @@ class ClassifierCandidatesTest(unittest.TestCase):
         out = self.run_with(CLASSIFIER_CANDIDATE_TOP_K=2, CLASSIFIER_EXTRA_NSFW_K=5,
                             CLASSIFIER_EXTRA_NSFW_MIN_PROB=0.02, CLASSIFIER_CANDIDATE_MIN_PROB=0)
         # smile is not NSFW; sex is below the floor.
+        self.assertEqual(out["candidate_tags"], ["anthro", "clothing", "penis", "anus"])
+
+    def test_request_override_adds_extra_nsfw_candidates(self):
+        from rodent import pipeline
+
+        out = self.run_with(CLASSIFIER_CANDIDATE_TOP_K=2, CLASSIFIER_EXTRA_NSFW_K=0,
+                            CLASSIFIER_EXTRA_NSFW_MIN_PROB=0.02, CLASSIFIER_CANDIDATE_MIN_PROB=0)
+        self.assertEqual(out["candidate_tags"], ["anthro", "clothing"])
+        with mock.patch.object(pipeline, "_classifier", lambda: {"thresholds": {"mammal": 0.85}}), \
+                mock.patch.object(pipeline, "classifier_scores", lambda texts: [self.RANKED]), \
+                mock.patch.object(pipeline, "_classifier_allowed", lambda t: True), \
+                mock.patch.object(pipeline, "nsfw_tags", lambda: {"penis", "anus", "sex"}), \
+                mock.patch.object(pipeline, "CLASSIFIER_CANDIDATE_TOP_K", 2), \
+                mock.patch.object(pipeline, "CLASSIFIER_EXTRA_NSFW_K", 0), \
+                mock.patch.object(pipeline, "CLASSIFIER_CANDIDATE_MIN_PROB", 0):
+            out = pipeline.run_classifier("x", extra_nsfw_k=pipeline.MORE_EXPLICIT_NSFW_K)
         self.assertEqual(out["candidate_tags"], ["anthro", "clothing", "penis", "anus"])
 
     def test_min_prob_widens_past_top_k(self):

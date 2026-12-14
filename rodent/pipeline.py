@@ -293,7 +293,13 @@ def _classifier_allowed(tag: str) -> bool:
     return int(get_tag_counts().get(tag, 0) or 0) >= MIN_TAG_COUNT
 
 
-def run_classifier(text: str) -> Dict[str, Any]:
+# "More explicit tags": the number of extra NSFW-only candidates a request asks
+# for with more_explicit (POST /tags). 30 measured best for explicit-tag recall
+# (dev set 0.51 -> 0.59, F1 0.515 -> about 0.50; docs/results.md, section 5).
+MORE_EXPLICIT_NSFW_K = 30
+
+
+def run_classifier(text: str, extra_nsfw_k: Optional[int] = None) -> Dict[str, Any]:
     t0 = time.perf_counter()
     bundle = _classifier()
     if bundle is None:
@@ -321,10 +327,11 @@ def run_classifier(text: str) -> Dict[str, Any]:
         candidates.append(tag)
         scores[tag] = score
     body = {tag: score for tag, score in ranked if tag in SOLO_EXCLUSIVE_BODY}
-    if CLASSIFIER_EXTRA_NSFW_K > 0:
+    extra_k = CLASSIFIER_EXTRA_NSFW_K if extra_nsfw_k is None else extra_nsfw_k
+    if extra_k > 0:
         nsfw, added = nsfw_tags(), 0
         for tag, score in ranked:
-            if added >= CLASSIFIER_EXTRA_NSFW_K or score < CLASSIFIER_EXTRA_NSFW_MIN_PROB:
+            if added >= extra_k or score < CLASSIFIER_EXTRA_NSFW_MIN_PROB:
                 break
             if tag in scores or tag not in nsfw or not _classifier_allowed(tag):
                 continue
@@ -417,7 +424,7 @@ def warm() -> None:
         per_phrase_k=5, per_phrase_final_k=1, min_tag_count=MIN_TAG_COUNT, verbose=False)
 
 
-def run(prompt: str, *, use_llm: bool = True) -> Dict[str, Any]:
+def run(prompt: str, *, use_llm: bool = True, more_explicit: bool = False) -> Dict[str, Any]:
     """Tags for one sentence. `use_llm=False` skips both LLM stages (for
     measuring the local parts alone): retrieval candidates are then not
     selected, and only rewrite matches, classifier and implications remain."""
@@ -441,7 +448,7 @@ def run(prompt: str, *, use_llm: bool = True) -> Dict[str, Any]:
         t0 = time.perf_counter()
         f_rewrite = _submit(ex, run_rewrite, text, log)
         f_struct = _submit(ex, llm_infer_structural_tags, text, log=log, model_override="deepseek") if use_llm else None
-        f_cls = _submit(ex, run_classifier, text)
+        f_cls = _submit(ex, run_classifier, text, MORE_EXPLICIT_NSFW_K if more_explicit else None)
         f_prop = _submit(ex, llm_propose_tags, text, log) if use_llm and LLM_PROPOSE else None
         rewritten = f_rewrite.result(timeout=TIMEOUT_REWRITE_S)
         timings["rewrite"] = time.perf_counter() - t0

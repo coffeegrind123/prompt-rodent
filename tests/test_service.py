@@ -484,6 +484,47 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual((out["P"], out["R"]), (1.0, 0.5))
         self.assertEqual(out["R_species"], 1.0)
 
+class ReproductionTest(unittest.TestCase):
+    def test_reference_files_are_consistent(self):
+        from training.fetch_data import read_hashes
+
+        source = read_hashes("source_sha256.txt")
+        built = read_hashes("built_sha256.txt")
+        content = read_hashes("built_content_sha256.txt")
+        self.assertEqual(len(source), 215)
+        self.assertEqual(sum(p.startswith("lode/") for p in source), 214)
+        self.assertIn("ce/train.jsonl.gz", source)
+        self.assertNotIn("lode/2024-03_grouped.jsonl", source)
+        # Plain files hash the same raw and as content.
+        for path in ("mix_full/splits/val.jsonl", "mix_full/splits/test.jsonl", "mix_full/meta.json"):
+            self.assertEqual(built[path], content[path])
+        months = [l for l in open(os.path.join("training", "reference", "lode_months.txt")).read().split() if l]
+        self.assertEqual(sorted("lode/" + os.path.basename(m) for m in months), sorted(p for p in source if p.startswith("lode/")))
+        with open(os.path.join("training", "reference", "exclude_ids.json")) as f:
+            excluded = {str(i) for i in json.load(f)}
+        test_ids = set()
+        for name in ("n30", "ce50", "lode_sfw30", "lode_nsfw50"):
+            with open(os.path.join("eval", "sets", f"{name}.json")) as f:
+                test_ids |= {str(r["id"]) for r in json.load(f)}
+        self.assertEqual(excluded, test_ids)
+
+    def test_content_hash_ignores_gzip_header(self):
+        import gzip
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from training.verify_build import content_sha256
+
+        with tempfile.TemporaryDirectory() as d:
+            for i, mtime in enumerate((1, 2)):
+                with open(os.path.join(d, f"{i}.jsonl.gz"), "wb") as raw, \
+                        gzip.GzipFile(fileobj=raw, mode="wb", mtime=mtime) as f:
+                    f.write(b"same rows\n")
+            a, b = Path(d, "0.jsonl.gz"), Path(d, "1.jsonl.gz")
+            self.assertNotEqual(a.read_bytes(), b.read_bytes())
+            self.assertEqual(content_sha256(a), content_sha256(b))
+            self.assertEqual(content_sha256(a), hashlib.sha256(b"same rows\n").hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main()

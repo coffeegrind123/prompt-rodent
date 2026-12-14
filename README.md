@@ -231,14 +231,30 @@ needed, lower quality.
 | `PSQ_LLM_PROPOSE` | unset | `1`: DeepSeek also proposes candidates (one more call; measured no gain) |
 | `PSQ_MIN_TAG_COUNT` | `100` | ignore tags with fewer e621 posts |
 
+## Train your own
+
+The whole training pipeline is reproducible from one script, in Docker:
+
+```bash
+reproduce/reproduce.sh                  # downloads the exact training input, trains, calibrates, compares
+reproduce/reproduce.sh --data source    # rebuilds that input from the raw caption datasets, checked identical
+reproduce/reproduce.sh --evaluate       # also scores the full pipeline with DeepSeek (RODENT_DEEPSEEK_KEY)
+```
+
+What's pinned, and what is only close (the GPU training itself isn't
+bit-deterministic): [`docs/training.md`](docs/training.md). The training
+data is published as
+[ubi39lo/prompt-rodent-data](https://huggingface.co/datasets/ubi39lo/prompt-rodent-data).
+
 ## Layout
 
 | Path | |
 | --- | --- |
 | `rodent/` | the pipeline (`pipeline.py`), HTTP server, era names, batch runner, pickle guards |
 | `psq_rag/` | Prompt Squirrel RAG's retrieval and LLM modules; changes marked `rodent:` |
-| `training/` | dataset builder, classifier and T5 trainers, threshold calibration, co-occurrence table |
-| `eval/` | evaluation sets with their licences, the scorer, the dev-set builder |
+| `training/` | dataset builder, classifier and T5 trainers, threshold calibration, co-occurrence table, data download and checks; `reference/` holds the pinned months, exclusions and hashes |
+| `reproduce/` | `reproduce.sh`: the full training pipeline in Docker |
+| `eval/` | evaluation sets with their licences, the scorer, the dev-set builder; `reference/` holds the release's own runs |
 | `docs/` | method, results, DeepSeek prompts, how to reproduce the classifier |
 | `fetch_assets.py` | downloads the Space's files (pinned commit) and the classifier, checking hashes |
 

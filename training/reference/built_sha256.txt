@@ -1,0 +1,6 @@
+# The classifier's exact training input, as published in the prompt-rodent-data
+# dataset repo (raw file bytes; training/fetch_data.py built checks these).
+f00fc78fea0a7149ce6f7828cb76e7158b0c7baafa60a361535bd503a2861ec5  mix_full/full.jsonl.gz
+b3382e054ea7b8db6b187a6fe955391d5c51ba12cec06fd49032e2071e30c9c1  mix_full/splits/val.jsonl
+3c199ed0de3c6ff6fcba89fa514b100bd104588033a26031554ee1b301d9a471  mix_full/splits/test.jsonl
+7fbe9118c7486bb8b8ad856b8de5923fdab0ca27a9ef1083f7854e385e35e8c5  mix_full/meta.json

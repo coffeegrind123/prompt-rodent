@@ -120,9 +120,30 @@ class LlmTest(unittest.TestCase):
         state = llm.begin_request("sk-secret")
         with mock.patch.dict(os.environ, self.PROXY):
             model = llm.chat_model(temperature=0.1, max_tokens=99)
-        self.assertEqual(model.openai_api_base, llm.DEEPSEEK_BASE_URL)
-        self.assertEqual(model.openai_api_key.get_secret_value(), "sk-secret")
+        chat = model.first
+        self.assertEqual(chat.openai_api_base, llm.DEEPSEEK_BASE_URL)
+        self.assertEqual(chat.openai_api_key.get_secret_value(), "sk-secret")
         self.assertEqual(state.calls, 1)
+
+    def test_think_blocks_are_dropped_before_parsing(self):
+        # A <think> block in the answer made the stage's JSON parser reject the
+        # whole reply, so the stage silently returned nothing.
+        from langchain_core.messages import AIMessage
+        from langchain_core.output_parsers import PydanticOutputParser
+        from pydantic import BaseModel
+
+        class Reply(BaseModel):
+            tags: list
+
+        llm.begin_request("k")
+        with mock.patch.dict(os.environ, self.PROXY):
+            model = llm.chat_model(temperature=0, max_tokens=10)
+        parser = PydanticOutputParser(pydantic_object=Reply)
+        for content in ('<think>\n\n</think>\n{"tags": ["solo"]}', '<THINK>{"tags": ["x"]}</THINK>{"tags": ["solo"]}',
+                        '</think>{"tags": ["solo"]}', '{"tags": ["solo"]}'):
+            with self.subTest(content=content[:20]):
+                with mock.patch.object(type(model.first), "invoke", return_value=AIMessage(content=content)):
+                    self.assertEqual(parser.invoke(model.invoke("x")).tags, ["solo"])
 
 
 class ServerTest(unittest.TestCase):

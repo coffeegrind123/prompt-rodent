@@ -17,11 +17,14 @@ from __future__ import annotations
 
 import contextvars
 import os
+import re
 import secrets
 from dataclasses import dataclass, field
 from typing import List, Optional
 
 import httpx
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
@@ -91,7 +94,26 @@ def proxy_url() -> Optional[str]:
     return template.replace("{session}", secrets.token_hex(6)).replace("{country}", country)
 
 
-def chat_model(*, temperature: float, max_tokens: int, model: Optional[str] = None) -> ChatOpenAI:
+# A reasoning model sometimes writes a <think> block into the answer, often
+# empty; before a JSON reply it made the stage's parser reject the whole
+# answer. An unclosed block is reasoning cut off by the token limit.
+_THINK_BLOCK = re.compile(r"<think>.*?(?:</think>|$)", re.IGNORECASE | re.DOTALL)
+_THINK_TAG = re.compile(r"</?think>", re.IGNORECASE)
+
+
+def strip_think(text: str) -> str:
+    return _THINK_TAG.sub("", _THINK_BLOCK.sub("", text)).strip()
+
+
+def _without_think(message):
+    if isinstance(message, AIMessage) and isinstance(message.content, str):
+        return message.model_copy(update={"content": strip_think(message.content)})
+    return message
+
+
+def chat_model(*, temperature: float, max_tokens: int, model: Optional[str] = None) -> Runnable:
+    """DeepSeek for this request, as a runnable: the chat model (`.first`),
+    then <think> blocks taken out of its answer."""
     state = _current.get()
     if state is None or not state.api_key:
         raise LlmUnavailable("DEEPSEEK_NO_KEY", "No DeepSeek API key for this request")
@@ -120,7 +142,7 @@ def chat_model(*, temperature: float, max_tokens: int, model: Optional[str] = No
         timeout=CALL_TIMEOUT_S,
         event_hooks={"response": [_record]},
     )
-    return ChatOpenAI(
+    chat = ChatOpenAI(
         model=DEEPSEEK_MODEL,
         base_url=DEEPSEEK_BASE_URL,
         api_key=SecretStr(state.api_key),
@@ -130,3 +152,4 @@ def chat_model(*, temperature: float, max_tokens: int, model: Optional[str] = No
         max_retries=1,
         extra_body={"response_format": {"type": "json_object"}},
     )
+    return chat | RunnableLambda(_without_think)

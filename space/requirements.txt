@@ -1,0 +1,2 @@
+# The Space on top of ../requirements.txt (resolved together with it, 2026-12-15).
+gradio==6.33.0

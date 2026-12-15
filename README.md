@@ -270,6 +270,23 @@ repositories, and `RODENT_UNWANTED_TAGS` points the dataset build at another
 unwanted-tags list. The `PSQ_PROBE_*` and `*_OPENROUTER_*` names in `psq_rag/`
 are upstream's experiment switches, unused here.
 
+### As a Hugging Face Space
+
+`space/` holds a Gradio page for the same request (`rodent/service.py`):
+description, the visitor's own DeepSeek key (optionally remembered in their
+browser, encrypted), *More explicit tags*, and a `/tags` API endpoint. It runs
+on the free CPU tier: on 2 cores the local stages take a median 2.4 to 3.2 s
+per sentence, plus DeepSeek's answer time. To deploy your own:
+
+```bash
+pip install huggingface_hub
+HF_TOKEN=hf_... python space/publish.py --repo <you>/prompt-rodent
+```
+
+`publish.py` assembles the Space (code, `space/Dockerfile`, `space/README.md`)
+and replaces the Space's files with it; the image downloads and hash-checks the
+models at build time. `python space/publish.py --dry-run DIR` only assembles it.
+
 ## Train your own
 
 The whole training pipeline is reproducible from one script, in Docker:
@@ -296,12 +313,13 @@ data is published as
 
 | Path | |
 | --- | --- |
-| `rodent/` | the pipeline (`pipeline.py`), HTTP server, era names, batch runner, pickle guards |
+| `rodent/` | the pipeline (`pipeline.py`), request handling (`service.py`), HTTP server, era names, batch runner, pickle guards |
 | `psq_rag/` | Prompt Squirrel RAG's retrieval and LLM modules; changes marked `rodent:` |
 | `training/` | dataset builder, classifier and T5 trainers, threshold calibration, retrieval-table builder, co-occurrence table, data download and checks; `reference/` holds the pinned months, exclusions and hashes |
 | `reproduce/` | `reproduce.sh`: the full training pipeline in Docker |
 | `eval/` | evaluation sets with their licences, the scorer, the dev-set builder; `reference/` holds the release's own runs |
 | `docs/` | method, results, DeepSeek prompts, how to reproduce the classifier |
+| `space/` | the Hugging Face Space: Gradio page, Dockerfile, Space card, publish script |
 | `fetch_assets.py` | downloads the Space's files (pinned commit) and the classifier, checking hashes |
 
 ## Evaluate

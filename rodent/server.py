@@ -6,8 +6,7 @@ POST /tags   {"text": "...", "llm": true, "more_explicit": false}   header X-Dee
   503 still loading, or a proxy is required and none is configured
 GET  /health  200 once the models are loaded
 
-Requests run one at a time: the models share one GPU and the pipeline is a
-few seconds long, so a queue is simpler and no slower than contention.
+Requests run one at a time (rodent/service.py, shared with the Space).
 """
 from __future__ import annotations
 
@@ -16,24 +15,18 @@ import logging
 import os
 import sys
 import threading
-import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from rodent import llm, pipeline
+from rodent import pipeline, service
 from rodent.assets import verify_assets
 
 PORT = int(os.environ.get("RODENT_PORT", "8790"))
 KEY_HEADER = "X-DeepSeek-Key"
 MAX_BODY = 64 * 1024
-MAX_TEXT = 4000
+MAX_TEXT = service.MAX_TEXT
 
 log = logging.getLogger("rodent")
-_lock = threading.Lock()
 _ready = threading.Event()
-
-
-def _mask(key: str) -> str:
-    return f"{key[:5]}…{key[-4:]}" if key else "(none)"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -75,46 +68,17 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             self._send(400, {"error": "body is not JSON"})
             return
-        text = req.get("text") if isinstance(req, dict) else None
-        if not isinstance(text, str) or not text.strip() or len(text) > MAX_TEXT:
-            self._send(400, {"error": f"text must be a non-empty string of at most {MAX_TEXT} characters"})
+        if not isinstance(req, dict):
+            self._send(400, {"error": "body must be a JSON object"})
             return
-        use_llm = req.get("llm", True) is not False
-        more_explicit = req.get("more_explicit", False) is True
-        key = (self.headers.get(KEY_HEADER) or "").strip() or llm.default_key()
-        if use_llm and not key:
-            self._send(401, {"error": "No DeepSeek API key", "code": "DEEPSEEK_NO_KEY"})
-            return
-        if use_llm and not llm.can_call():
-            self._send(503, {"error": "A proxy is required and none is configured", "code": "DEEPSEEK_PROXY_UNCONFIGURED"})
-            return
-
-        with _lock:
-            state = llm.begin_request(key)
-            try:
-                out = pipeline.run(text, use_llm=use_llm, more_explicit=more_explicit)
-            except Exception as e:
-                log.error("pipeline failed: %s", e)
-                traceback.print_exc()
-                self._send(500, {"error": f"{type(e).__name__}: {e}"})
-                return
-
-        log.info("tags: %d chars -> %d tags in %.2fs, %d LLM calls, key %s, usage %s", len(text), len(out["tags"]),
-                 out["timings"].get("total", 0), state.calls, _mask(key), state.usage)
-        if llm.HTTP_UNAUTHORIZED in state.statuses:
-            self._send(401, {"error": "DeepSeek rejected the API key (HTTP 401)", "code": "DEEPSEEK_BAD_KEY"})
-            return
-        if llm.HTTP_PAYMENT_REQUIRED in state.statuses:
-            self._send(402, {"error": "The DeepSeek account has no balance left (HTTP 402)", "code": "DEEPSEEK_NO_BALANCE"})
-            return
-        if use_llm and state.calls and not any(s == 200 for s in state.statuses):
-            self._send(502, {"error": f"Every DeepSeek call failed (statuses {sorted(set(state.statuses))})",
-                             "code": "DEEPSEEK_HTTP"})
-            return
-        if not req.get("debug"):
-            out.pop("log", None)
-        out["llm"] = {"calls": state.calls, "usage": state.usage}
-        self._send(200, out)
+        status, payload = service.tag(
+            req.get("text"),
+            key=self.headers.get(KEY_HEADER),
+            use_llm=req.get("llm", True) is not False,
+            more_explicit=req.get("more_explicit", False) is True,
+            debug=bool(req.get("debug")),
+        )
+        self._send(status, payload)
 
 
 def main() -> int:

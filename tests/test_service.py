@@ -229,6 +229,34 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((status, body["code"]), (503, "RODENT_LOADING"))
 
 
+class ServiceTest(unittest.TestCase):
+    """rodent/service.py, which the HTTP service and the Space share."""
+
+    def test_key_is_logged_masked_only(self):
+        from rodent import service
+
+        def run(text, use_llm=True, more_explicit=False):
+            llm._current.get().statuses.append(200)
+            llm._current.get().calls += 1
+            return {"tags": ["solo"], "stages": {}, "timings": {"total": 0.1}}
+
+        key = "sk-0123456789abcdefSECRET"
+        with mock.patch.dict(os.environ, {"RODENT_DEEPSEEK_REQUIRE_PROXY": ""}), \
+                mock.patch.object(service.pipeline, "run", run), self.assertLogs("rodent", "INFO") as logs:
+            status, out = service.tag("a fox", key=key)
+        self.assertEqual(status, 200)
+        self.assertNotIn(key, "\n".join(logs.output))
+        self.assertNotIn(key, json.dumps(out))
+        self.assertIn(service.mask(key), "\n".join(logs.output))
+
+    def test_bad_text_is_400_with_a_code(self):
+        from rodent import service
+
+        for text in ("", "   ", None, 5, "x" * (service.MAX_TEXT + 1)):
+            with self.subTest(text=str(text)[:20]):
+                self.assertEqual(service.tag(text, key="k")[0], 400)
+
+
 class PipelineRulesTest(unittest.TestCase):
     def test_solo_anthro_feral_keeps_higher_score(self):
         from rodent import pipeline
